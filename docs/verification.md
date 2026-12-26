@@ -2,15 +2,15 @@
 
 ## Release checks · 26 December 2026
 
-`npm run verify` passed. Biome checked 56 files, TypeScript completed without diagnostics and the Vite production build succeeded. All 22 Node tests and all 25 Playwright tests passed. The browser suite used one worker and took 10.3 minutes while the workspace was also performing CPU inference. It included 15 desktop Chromium tests, two phone and two tablet WebKit tests, two Firefox tests and four touch tests in Chromium with WebGL disabled.
+`npm run verify` passed. Biome checked 56 files, TypeScript completed without diagnostics and the Vite production build succeeded. All 22 Node tests and all 25 Playwright tests passed. The final browser run used one worker and took 3.6 minutes. It included 15 desktop Chromium tests, two phone and two tablet WebKit tests, two Firefox tests and four touch tests in Chromium with WebGL disabled.
 
 A clean export of the tracked application was installed with `npm ci --ignore-scripts --offline` using a populated npm cache. It rebuilt the same static files, generated credits, measurements and ZIP archive byte for byte. All 160 lockfile entries have integrity values and use `registry.npmjs.org`. The npm audit returned zero known vulnerabilities.
 
 | Output | Result |
 | --- | --- |
-| Static site | 32 files, 5,940,363 B in total |
-| Offline allowlist | 30 files, 5,936,478 B. The worker and HTTP header rules are separate. |
-| `museum-static.zip` | 5,098,152 B. SHA-256 `259692f0af33041073bbf4abe33a0784409febad6bfe1635a16641e2a40f38da` |
+| Static site | 32 files, 5,940,601 B in total |
+| Offline allowlist | 30 files, 5,936,716 B. The worker and HTTP header rules are separate. |
+| `museum-static.zip` | 5,098,234 B. SHA-256 `b0911287392532f928000099164ab9e6659b6c2d79357decd19b86faaab03997` |
 | Cloudflare CLI 1.4.0 | `cf deploy ./dist --dry-run` produced a byte-for-byte match for `dist/` and made no traffic changes. |
 
 The archive passed a second CRC and file-by-file comparison with Python’s `zipfile`. It was extracted into an empty directory and served on loopback with `python3 -m http.server`. Chromium with touch enabled and WebGL disabled installed the offline copy and reloaded all five rooms with its network disconnected. The initial packets were 1,066,779 B, 6,110 B, 18,961 B, 51,199 B and 45 B respectively. This separate check runs without Vite. Production header coverage belongs to the Vite preview tests.
@@ -51,6 +51,12 @@ Playwright WebKit on Linux exercised the flat path in this environment. The emul
 - **Published numbers** — [table checks](../tests/guide.test.ts) compare the rates, distortion scores, model sizes, JPEG matches and lossless text costs in the science guide against the manifest and measurement report. CI rebuilds the report and checks for differences.
 - **Illustrations** — `npm run evidence` captures the [stationary screenshots](screens) in Chromium at CSS-pixel scale, including phone and tablet sizes and the WebGL-disabled fallback. Reduced motion provides consistent poses. Artwork is seeded. GPU drivers, font rasterization and viewport geometry can change rendered pixels. The model files and numerical checks have separate digests. Manual WebKit captures were inspected separately. WebKit’s screenshot helper attempted to insert a stylesheet that the production policy blocked. The WebKit interaction suite runs without that screenshot injection.
 
+## Touch regression
+
+The [first CI run](https://github.com/cole-dexter/lost-information/actions/runs/51892693261) found that a quick horizontal swipe could consume the very next tap on **Reset view** in Chromium. A local event trace saw touch and pointer events reach the button without the browser emitting a click. The original interaction test failed seven of 12 repetitions. A separate 35-trial diagnostic missed 26 resets before the fix and none afterward. These timings depend on the host.
+
+The turntable now handles the default action of horizontal single-touch moves and leaves vertical scrolling to the browser. The [expanded test](../tests/browser/flat.spec.ts) swipes in both directions, taps reset once each time and checks that a vertical gesture scrolls the page without rotating the sculpture. It passed 12 consecutive repetitions with `node_modules/.bin/playwright test --project=flat -g 'a single touch' --repeat-each=12` after the production build.
+
 ## Performance method
 
 [The local sample](performance.json) reports the browser, renderer, viewport, initial requests, encoded response body bytes, transfer sizes, first contentful paint and time to the first WebGL-ready UI state. Reproduce it with `npm run build` and `npm run profile`. This is one fresh Chromium context on loopback with browser caching initially cold. There is no simulated WAN latency or physical-device power measurement.
@@ -59,11 +65,11 @@ The release sample ran at 1440 × 900 and DPR 1 after the model and browser jobs
 
 | Observation | Measured value |
 | --- | ---: |
-| First contentful paint | 316 ms |
-| WebGL-ready state | 783 ms |
-| Encoded response bodies | 1,054,026 B |
-| Browser-reported transfer size | 1,057,626 B |
-| Submitted WebGL renders | 84 in 6.082 s, or 13.8/s |
+| First contentful paint | 292 ms |
+| WebGL-ready state | 787 ms |
+| Encoded response bodies | 1,054,098 B |
+| Browser-reported transfer size | 1,057,698 B |
+| Submitted WebGL renders | 96 in 6.141 s, or 15.6/s |
 | Image points per draw during the timed interval | 15,960 then 11,400 |
 | Final drawing buffer | 647 × 519 |
 | Renders in one second after pausing | 0 |

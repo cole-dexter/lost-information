@@ -6,10 +6,10 @@
     "height": 900
   },
   "dpr": 1,
-  "readyMs": 783,
-  "firstContentfulPaintMs": 316,
-  "encodedBodyBytes": 1054026,
-  "transferBytes": 1057626,
+  "readyMs": 787,
+  "firstContentfulPaintMs": 292,
+  "encodedBodyBytes": 1054098,
+  "transferBytes": 1057698,
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "buffers": {
     "antialias": false,
@@ -22,8 +22,8 @@
       "bodyBytes": 988
     },
     {
-      "file": "/assets/index-BYEScyzR.js",
-      "bodyBytes": 39360
+      "file": "/assets/index-DPfKoTms.js",
+      "bodyBytes": 39433
     },
     {
       "file": "/assets/index-7ooV7nhV.css",
@@ -54,8 +54,8 @@
       "bodyBytes": 704682
     },
     {
-      "file": "/assets/webgl-D8aGfW2f.js",
-      "bodyBytes": 3990
+      "file": "/assets/webgl-By9j7Ic0.js",
+      "bodyBytes": 3989
     },
     {
       "file": "/assets/three-renderer-kG_hqI0E.js",
@@ -66,9 +66,9 @@
       "bodyBytes": 46966
     }
   ],
-  "elapsedMs": 6082,
-  "renders": 84,
-  "rendersPerSecond": 13.8,
+  "elapsedMs": 6141,
+  "renders": 96,
+  "rendersPerSecond": 15.6,
   "buffer": [
     647,
     519

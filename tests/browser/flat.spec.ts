@@ -6,13 +6,14 @@ test('a single touch drags the turntable, divider, detail locator and quality sl
   page,
 }) => {
   const gestures = await page.context().newCDPSession(page)
-  async function swipe(target: Locator, from: number, to: number) {
+  async function swipe(target: Locator, from: number, to: number, vertical = false) {
     await target.scrollIntoViewIfNeeded()
     const box = await target.boundingBox()
     if (!box) throw new Error('Missing gesture target')
     for (let step = 0; step <= 8; step++) {
-      const x = box.x + box.width * (from + ((to - from) * step) / 8)
-      const y = box.y + box.height * 0.5
+      const fraction = from + ((to - from) * step) / 8
+      const x = box.x + box.width * (vertical ? 0.5 : fraction)
+      const y = box.y + box.height * (vertical ? fraction : 0.5)
       await gestures.send('Input.dispatchTouchEvent', {
         type: step ? 'touchMove' : 'touchStart',
         touchPoints: [{ x, y, id: 1 }],
@@ -44,6 +45,22 @@ test('a single touch drags the turntable, divider, detail locator and quality sl
   await expect.poll(() => quality.inputValue().then(Number)).toBeGreaterThan(75)
   await expect(button(page, 'Measurements')).toBeEnabled()
   await noOverflow(page)
+
+  // A horizontal swipe must not swallow the next tap. A vertical gesture on
+  // the same surface must still scroll the page without moving the sculpture.
+  await page.setViewportSize({ width: 390, height: 568 })
+  await page.goto('/#lossless')
+  await packet(page, 1066779)
+  await swipe(turn, 0.75, 0.25)
+  await expect(turn).not.toHaveAttribute('aria-valuenow', '0')
+  await button(page, 'Reset view').tap()
+  await expect(turn).toHaveAttribute('aria-valuenow', '0')
+  await turn.scrollIntoViewIfNeeded()
+  const start = await page.evaluate(() => scrollY)
+  await swipe(turn, 0.8, 0.2, true)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 20)
+  await expect(turn).toHaveAttribute('aria-valuenow', '0')
+  await expect(button(page, 'Reset view')).toHaveCount(0)
 })
 
 test('the 2D fallback is interactive and the 3D bundle is never fetched', async ({ page }) => {

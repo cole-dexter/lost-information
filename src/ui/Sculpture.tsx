@@ -144,10 +144,19 @@ export function Sculpture({
         onPointerMove={(e) => {
           const start = drag.current
           if (!start || start.id !== e.pointerId) return
-          rotate(
-            start.yaw + (e.clientX - start.x) * 0.004,
-            start.pitch + (e.clientY - start.y) * 0.003,
-          )
+          const dx = e.clientX - start.x
+          const dy = e.clientY - start.y
+          if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) return
+          rotate(start.yaw + dx * 0.004, start.pitch + dy * 0.003)
+        }}
+        onTouchMove={(e) => {
+          // Chromium can consume the tap after a quick swipe to stop a fling.
+          // Claim only the horizontal gesture. Let vertical scrolling continue.
+          const start = drag.current
+          if (!start || e.touches.length !== 1 || !e.cancelable) return
+          const finger = e.touches[0]
+          if (Math.abs(finger.clientX - start.x) > Math.abs(finger.clientY - start.y))
+            e.preventDefault()
         }}
         onLostPointerCapture={() => {
           drag.current = null
