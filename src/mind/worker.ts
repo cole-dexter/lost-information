@@ -1,6 +1,7 @@
 /** Ephemeral inference worker. It never fetches, stores or logs a visitor's message. */
 import type { Bytes } from '../codec/pixels.ts'
 import { CODERS, type Coded, code, follow, type Thought } from './coding.ts'
+import { continuation } from './continue.ts'
 import {
   type Control,
   experiment,
@@ -14,6 +15,7 @@ import { readTransformer } from './transformer.ts'
 
 export type Request = {
   thought: Bytes
+  continuation: Bytes
   limits: Plan
   shuffle: Control
   sweep: Size
@@ -21,6 +23,7 @@ export type Request = {
 }
 export type Response = {
   thought: Thought
+  continuation: ReturnType<typeof continuation>
   limits: Study
   shuffle: Study
   sweep: Study[]
@@ -33,6 +36,10 @@ export type Reply<T> = { output: T } | { done: number } | { failed: true }
 self.onmessage = ({ data }: MessageEvent<Message>) => {
   try {
     const weights = readTransformer(data.model)
+    if (data.kind === 'continuation') {
+      self.postMessage({ output: continuation(data.input, weights) })
+      return
+    }
     if (data.kind === 'thought') {
       self.postMessage({ output: follow(data.input, weights) })
       return

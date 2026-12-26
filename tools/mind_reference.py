@@ -29,6 +29,32 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def generator(seed):
+    if not 0 < seed < 2 ** 32:
+        raise ValueError("Expected a nonzero 32-bit fixture seed")
+    mask = 0xffffffff
+    x = seed * 0x9e3779b9 & mask
+
+    def draw():
+        nonlocal x
+        x ^= x << 13 & mask
+        x ^= x >> 17
+        x ^= x << 5 & mask
+        return x
+
+    return draw
+
+
+def decode_recipe(packet):
+    if len(packet) != 10:
+        raise ValueError("Unexpected fixture packet size")
+    magic, count, seed = struct.unpack(">4sHI", packet)
+    if magic != b"MXS1" or count not in (64, 192, 384):
+        raise ValueError("Unexpected fixture rule")
+    draw = generator(seed)
+    return bytes(draw() >> 24 for _ in range(count))
+
+
 def rounded(n, d):
     return (n + d // 2) // d
 
@@ -234,7 +260,8 @@ if __name__ == "__main__":
     if args.packet:
         if args.packet.stat().st_size > 1032:
             raise ValueError("Invalid packet size")
-        data = decode(args.packet.read_bytes())
+        packet = args.packet.read_bytes()
+        data = decode_recipe(packet) if args.packet.suffix == ".mxs" else decode(packet)
         with args.out.open("xb") as f:
             f.write(data)
     else:

@@ -14,6 +14,7 @@ import { predictor } from '../src/codec/predictor.ts'
 import { parseLanguage } from '../src/collection.ts'
 import { adaptive } from '../src/mind/coding.ts'
 import { TRANSFORMER_HASH } from '../src/mind/identity.ts'
+import { expandRecipe } from '../src/mind/recipe.ts'
 import { readTransformer, transformer } from '../src/mind/transformer.ts'
 
 function network() {
@@ -36,6 +37,7 @@ function reader(model: ArithmeticModel) {
 }
 
 export function unpack(name: string, wire: Bytes) {
+  if (name.endsWith('.mxs')) return expandRecipe(wire)
   if (/\.(mla|mtr|mkt)$/.test(name)) {
     const model = name.endsWith('.mtr') ? 'transformer' : name.endsWith('.mkt') ? 'context' : 'mlp'
     const create = reader(model)
@@ -54,7 +56,7 @@ export function unpack(name: string, wire: Bytes) {
     png.data = Buffer.from(rgba(source))
     return PNG.sync.write(png, { colorType: 2 })
   }
-  throw new Error('Expected an .mla, .mtr, .mkt, .rgb.gz or .txt.gz file')
+  throw new Error('Expected an .mla, .mtr, .mkt, .mxs, .rgb.gz or .txt.gz file')
 }
 
 if (import.meta.main) {

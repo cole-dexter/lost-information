@@ -13,25 +13,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from mind_reference import MIND, MLP_PATH, ROOT, decode, encode, sha
+from mind_reference import MIND, MLP_PATH, ROOT, decode, decode_recipe, encode, generator, sha
 
 SEEDS = [41, 103, 227, 389, 547, 661, 797, 947]
 LIGHT = ["rain", "light", "wing", "leaf", "river", "glass", "moon", "bell"]
 VERBS = ["shakes", "touches", "finds", "passes", "covers", "leaves", "greets", "crosses"]
-
-
-def generator(seed):
-    mask = 0xffffffff
-    x = seed * 0x9e3779b9 & mask
-
-    def draw():
-        nonlocal x
-        x ^= x << 13 & mask
-        x ^= x >> 17
-        x ^= x << 5 & mask
-        return x
-
-    return draw
 
 
 def permutation(n):
@@ -74,7 +60,7 @@ def close(a, b):
 
 def verify_trials():
     raw = (ROOT / "docs/trials.json").read_bytes()
-    if sha(raw) != "0292db142ec9f64df07bf04e60ed3f148f9c94115094638927d0f736d29bd8ee":
+    if sha(raw) != "a5fb1a6ed160c14afbacfe17ebaeac575f9b4cdbd3ece73b9af015cd470112ca":
         raise ValueError("Unexpected trials file")
     results = json.loads(raw)
     if results["mlp"] != sha(MLP_PATH.read_bytes()) or results["transformer"] != sha((MIND / "transformer.bin").read_bytes()):
@@ -127,6 +113,14 @@ def verify_trials():
     if seen != 768 or coverage:
         raise ValueError("Expected 768 packets")
     print("All 768 reference decodes passed.")
+    cases = [(n, seed) for n in [64, 192, 384] for seed in SEEDS]
+    for row, (n, seed) in zip(results["recipes"], cases, strict=True):
+        wire = bytes.fromhex(row["hex"])
+        if (row["length"] != n or row["seed"] != seed or sha(wire) != row["sha256"] or
+                wire != struct.pack(">4sHI", b"MXS1", n, seed) or
+                sha(decode_recipe(wire)) != row["inputSha256"]):
+            raise ValueError("Seeded generator packet failed")
+    print("All 24 separate known-seed examples regenerated.")
 
 
 def scores(x, y):

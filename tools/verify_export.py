@@ -126,6 +126,29 @@ def blob(record, limit):
     return data
 
 
+def check_continuation(record):
+    require(record["model"] == "Museum Byte Transformer · MTF1" and record["sha256"] == sha(MTF.read_bytes()),
+            "model")
+    wire = octets(record["wire"], 1032)
+    require(wire.startswith(b"MTR1"), "transformer packet")
+    true = decode(wire)
+    true.decode("utf-8")
+    offset = record["continuation"]["offset"]
+    require(type(offset) is int and 0 <= offset <= len(true) <= 95, "suffix boundary")
+    data = bytearray(true[:offset])
+    predictor = Transformer()
+    for i in range(offset):
+        predictor(data, i)
+    for step, row in zip(range(12), record["continuation"]["choices"], strict=True):
+        cdf = predictor(data, offset + step)
+        counts = np.diff(cdf)
+        byte = int(np.argmax(counts))
+        require(row == {"byte": byte, "count": int(counts[byte]), "total": int(cdf[-1])},
+                "greedy prediction")
+        data.append(byte)
+    print(f"Matched 12 prefix-only guesses from position {offset+1} and the entire original packet.")
+
+
 def check_study(study):
     require(study["version"] == 1, "study format")
     require(study["transformer"] == sha(MTF.read_bytes()) and study["mlp"] == sha(MLP_PATH.read_bytes()),
@@ -192,6 +215,8 @@ def verify(path):
     require(isinstance(record, dict), "export type")
     if "projection" in record:
         check_trace(record)
+    elif "continuation" in record and record["version"] == 1:
+        check_continuation(record)
     elif "sweep" in record and record["version"] == 1:
         length = record["sweep"][0]["plan"]["length"]
         for study, chance in zip(record["sweep"], range(0, 101, 25), strict=True):

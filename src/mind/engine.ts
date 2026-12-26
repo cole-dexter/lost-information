@@ -15,7 +15,7 @@ async function weights(kind: keyof Request) {
     mtf = undefined
     throw e
   })
-  if (kind === 'thought') return { model: await mtf }
+  if (kind === 'thought' || kind === 'continuation') return { model: await mtf }
   mlp ??= checked('collection', 'predictor.bin', MLP_HASH, MODEL_BYTES).catch((e) => {
     mlp = undefined
     throw e

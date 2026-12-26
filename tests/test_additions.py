@@ -103,6 +103,15 @@ class AudioTests(unittest.TestCase):
 
 
 class PredictorTests(unittest.TestCase):
+    def test_only_known_fixture_format(self):
+        known = bytes.fromhex("4d58533100c000000029")
+        self.assertEqual(model.sha(model.decode_recipe(known)),
+                         "28ab0394b378d46760b60f46c12496fd5aa98924c6a80c93a74bc2a4d68cbed9")
+        for bad in (known[1:], known + b" ", b"MXS2" + known[4:], known[:6] + bytes(4),
+                    known[:4] + bytes(2) + known[6:]):
+            with self.assertRaises(ValueError):
+                model.decode_recipe(bad)
+
     def test_held_out_versus_reference(self):
         fixtures = json.loads((ROOT / "tests/fixtures/mind.json").read_text())
         self.assertEqual(list(model.examples()), fixtures)

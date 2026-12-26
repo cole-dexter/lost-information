@@ -15,6 +15,7 @@ import {
   jpegFraming,
   matched,
   similarity,
+  smallerBatch,
 } from '../src/arena/metrics.ts'
 import { AUDIO_SHA, IMAGE_SHA, parseAudio, parseImages } from '../src/arena/records.ts'
 import { initJpeg } from '../src/codec/jpeg.ts'
@@ -24,6 +25,15 @@ import { type Asset, checked } from '../src/wings/files.ts'
 import { COLLECTION_SHA } from '../src/wings/schema.ts'
 
 const digest = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
+test('a decoder can only pay for itself after a strict saving, including ties', () => {
+  assert.deepEqual(smallerBatch(6433, 6078540, 6745), { saving: 312, firstSmallerAt: 19483 })
+  assert.deepEqual(smallerBatch(18961, 6172236, 18692), { saving: -269, firstSmallerAt: null })
+  assert.deepEqual(smallerBatch(2276, 38100440, 2302), { saving: 26, firstSmallerAt: 1465402 })
+  assert.deepEqual(smallerBatch(12, 18, 15), { saving: 3, firstSmallerAt: 7 })
+  assert.deepEqual(smallerBatch(12, 18, 12), { saving: 0, firstSmallerAt: null })
+  assert.deepEqual(smallerBatch(12, 0, 20), { saving: 8, firstSmallerAt: 1 })
+  assert.throws(() => smallerBatch(12, 4, -2))
+})
 const file = (folder: string, entry: Asset) => {
   const data = readFileSync(`public/${folder}/${entry.file}`)
   assert.equal(data.length, entry.bytes)

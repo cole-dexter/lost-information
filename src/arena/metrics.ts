@@ -87,6 +87,15 @@ export function amortized(packet: number, shared: number, count: number) {
   return packet + shared / count
 }
 
+/** Smallest positive integer n such that n × packet + shared < n × baseline.
+ * Ties save no bytes. A nonpositive packet saving can never pay for a model. */
+export function smallerBatch(packet: number, shared: number, baseline: number) {
+  amortized(packet, shared, 1)
+  amortized(baseline, 0, 1)
+  const saving = baseline - packet
+  return { saving, firstSmallerAt: saving > 0 ? Math.floor(shared / saving) + 1 : null }
+}
+
 export const TOLERANCE = 0.05
 export function matched(actual: number, reference: number) {
   return actual > 0 && reference > 0 && Math.abs(actual - reference) <= TOLERANCE * reference

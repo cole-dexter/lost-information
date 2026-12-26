@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import summary from '../public/mind/transformer.json' with { type: 'json' }
 import { expandText } from '../src/codec/arithmetic.ts'
 import { boundedText, code, distribution, follow, PHRASES } from '../src/mind/coding.ts'
+import { continuation, STEPS } from '../src/mind/continue.ts'
 import { CORPUS_HASH, MLP_HASH, PARAMS, TRANSFORMER_HASH } from '../src/mind/identity.ts'
 import { editByte, intervention } from '../src/mind/intervene.ts'
 import {
@@ -21,6 +22,7 @@ import {
   stats,
 } from '../src/mind/limits.ts'
 import { projectStates } from '../src/mind/projection.ts'
+import { describeFixture, expandRecipe } from '../src/mind/recipe.ts'
 import {
   attentionRow,
   probability,
@@ -36,6 +38,61 @@ const weights = readTransformer(blob)
 const models = { weights, mlp: readFileSync('public/collection/predictor.bin') }
 const digest = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
 const corpus = gunzipSync(readFileSync('assets/training/books.txt.gz'))
+
+test('prefix-only generation feeds back real predictions, respects resets and can disagree', () => {
+  const prefix = Buffer.from(PHRASES[0]).subarray(0, 25)
+  const choices = continuation(prefix, weights)
+  assert.equal(choices.length, STEPS)
+  assert.equal(String.fromCharCode(...choices.map((c) => c.byte)), 'a little the')
+  assert.deepEqual(choices[0], { byte: 97, count: 3857, total: 32735 })
+  assert.notEqual(choices[0].byte, Buffer.from(PHRASES[0])[25])
+  assert.deepEqual(
+    continuation(Buffer.alloc(48, 101), weights),
+    continuation(new Uint8Array(), weights),
+  )
+  assert.throws(() => continuation(Buffer.alloc(96), weights))
+  for (const n of [0, 15, 46, 48, 94, 95]) {
+    const start = Buffer.alloc(n, 65)
+    const output = continuation(start, weights)
+    const data = Buffer.from([...start, ...output.map((row) => row.byte)])
+    const reference = follow(data, weights)
+    for (const [i, choice] of output.entries()) {
+      const { cdf } = reference.trace[n + i]
+      const mass = Array.from({ length: 256 }, (_, b) => cdf[b + 1] - cdf[b])
+      assert.equal(choice.byte, mass.indexOf(Math.max(...mass)))
+      assert.equal(choice.count, mass[choice.byte])
+      assert.equal(choice.total, cdf[256])
+    }
+  }
+})
+
+test('a known-seed description is exact only for its own fixtures', () => {
+  for (const length of LENGTHS)
+    for (const seed of SEEDS) {
+      const sample = fixture({ pattern: 'uniform', length, noise: 0 }, seed)
+      const wire = describeFixture(sample)
+      assert.equal(wire.length, 10)
+      assert.equal(Buffer.from(wire).readUInt32BE(6), seed)
+      assert.deepEqual(unpack('fixture.mxs', wire), sample.input)
+      assert.deepEqual(expandRecipe(Buffer.concat([Buffer.of(2), wire]).subarray(1)), sample.input)
+      assert.throws(() => describeFixture({ ...sample, seed: null }))
+      assert.throws(() => describeFixture({ ...sample, seed: seed + 1 }))
+      assert.throws(() => describeFixture(fixture({ pattern: 'mixed', length, noise: 50 }, seed)))
+    }
+  const vector = Buffer.from('4d58533100c000000029', 'hex')
+  assert.equal(
+    digest(expandRecipe(vector)),
+    '28ab0394b378d46760b60f46c12496fd5aa98924c6a80c93a74bc2a4d68cbed9',
+  )
+  for (const bad of [
+    vector.subarray(0, 9),
+    Buffer.alloc(10),
+    Buffer.from(vector).fill(0, 4, 6),
+    Buffer.from(vector).fill(0, 6),
+  ]) {
+    assert.throws(() => expandRecipe(bad))
+  }
+})
 function traceHash(rows: Trace[]) {
   const hash = createHash('sha256')
   for (const r of rows) {
