@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test'
+import { PNG } from 'pngjs'
 import { button, drag, expect, image, link, noOverflow, packet, test } from './fixtures.ts'
 
 test('a single touch drags the turntable, divider, detail locator and quality slider', async ({
@@ -98,5 +99,55 @@ test('small phones and landscape controls stay within the viewport', async ({ pa
         }
       })
     }
+  }
+})
+
+test('thin imports preserve RGB, touch targets and equal spacing in both image panes', async ({
+  page,
+}) => {
+  await page.goto('/#lossy')
+  await packet(page, 6110)
+  await button(page, '4× · Magnify 4 times').tap()
+  await button(page, 'Read RGB').tap()
+  const overview = button(page, 'Move detail area with pointer or arrow keys')
+  const divider = page.getByRole('slider', { name: 'Comparison divider' })
+  for (const [width, height] of [
+    [1, 512],
+    [512, 1],
+    [96, 768],
+    [768, 64],
+  ]) {
+    const png = new PNG({ width, height })
+    for (let i = 0; i < width * height; i++) {
+      png.data.set([(i % width) % 256, Math.floor(i / width) % 256, 190, 255], 4 * i)
+    }
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'strip.png',
+      mimeType: 'image/png',
+      buffer: PNG.sync.write(png),
+    })
+    await expect(page.locator('.privacy')).toContainText(`${width} × ${height}`)
+    await expect(button(page, 'Measurements')).toBeEnabled()
+    const x = Math.floor(width * 0.832)
+    const y = Math.floor(height * 0.433)
+    await expect(page.locator('.coordinate')).toHaveText(`X ${x} · Y ${y}`)
+    await expect(page.locator('.pixel-data b').first()).toHaveText(`${x % 256} ${y % 256} 190`)
+    const host = await page.locator('.photo-space').boundingBox()
+    if (!host) throw new Error('Missing photo space')
+    for (const target of [overview, divider]) {
+      const box = await target.boundingBox()
+      if (!box) throw new Error('Missing touch control')
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      expect(box.y).toBeGreaterThanOrEqual(host.y - 1)
+      expect(box.y + box.height).toBeLessThanOrEqual(host.y + host.height + 1)
+    }
+    await button(page, 'Side by side').tap()
+    const [a, b] = await page
+      .locator('.crop canvas')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width))
+    expect(Math.abs(a - b)).toBeLessThan(0.1)
+    await button(page, 'Use divider').tap()
+    await button(page, 'Restore butterfly').tap()
+    await packet(page, 6110)
   }
 })

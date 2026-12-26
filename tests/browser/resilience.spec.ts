@@ -67,6 +67,22 @@ test('offline is opt-in, all experiments reload without a network and removal is
   expect(
     urls.every((url) => new URL(url).search === '' && url.startsWith('http://127.0.0.1:4321/')),
   ).toBe(true)
+  // Simulate an eviction while the service worker remains registered.
+  await button(page, 'Close').click()
+  const removed = await page.evaluate(async () => {
+    const key = (await caches.keys()).find((k) => k.startsWith('lost-info-v1-'))
+    return key && (await caches.open(key)).delete('/collection/seed-241.png')
+  })
+  expect(removed).toBe(true)
+  await button(page, 'Field notes').click()
+  await expect(button(page, 'Save offline')).toBeEnabled()
+  const repaired: string[] = []
+  context.on('request', (request) => {
+    if (request.serviceWorker()) repaired.push(new URL(request.url()).pathname)
+  })
+  await button(page, 'Save offline').click()
+  await expect(button(page, 'Remove offline copy')).toBeEnabled()
+  expect(repaired).toEqual(['/collection/seed-241.png'])
   await context.setOffline(true)
   await page.reload()
   await packet(page, 45)

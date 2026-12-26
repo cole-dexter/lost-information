@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { difference, type Raster, rgba } from '../codec/pixels.ts'
 import { Icon } from './common.tsx'
+import { camera, fraction } from './geometry.ts'
 import { PixelProbe, pickPixel } from './PixelProbe.tsx'
 
 export function Photo({ frame, label }: { frame: Raster; label: string }) {
@@ -20,23 +21,25 @@ function Overview({
   frame,
   focus,
   move,
-  zoomX,
-  zoomY,
+  visible,
   hostRatio,
 }: {
   frame: Raster
   focus: Focus
   move: (p: Focus) => void
-  zoomX: number
-  zoomY: number
+  visible: ReturnType<typeof camera>['visible']
   hostRatio: number
 }) {
   const active = useRef(false)
+  const aspect = frame.width / frame.height
+  const shape = Math.max(0.72, Math.min(1.75, aspect))
+  const w = Math.min(1, aspect / shape)
+  const h = Math.min(1, shape / aspect)
   function locate(node: HTMLElement, x: number, y: number) {
-    const box = node.getBoundingClientRect()
+    const box = (node.querySelector('canvas') ?? node).getBoundingClientRect()
     move({
-      x: Math.min(1, Math.max(0, (x - box.left) / box.width)),
-      y: Math.min(1, Math.max(0, (y - box.top) / box.height)),
+      x: fraction((x - box.left) / box.width),
+      y: fraction((y - box.top) / box.height),
     })
   }
   return (
@@ -44,8 +47,10 @@ function Overview({
       type="button"
       class="overview"
       style={{
-        aspectRatio: String(frame.width / frame.height),
-        maxWidth: `${(36 * frame.width) / (frame.height * hostRatio)}%`,
+        aspectRatio: String(shape),
+        maxWidth: `${(36 * shape) / hostRatio}%`,
+        '--map-width': `${100 * w}%`,
+        '--map-height': `${100 * h}%`,
       }}
       aria-label="Move detail area with pointer or arrow keys"
       onPointerDown={(e) => {
@@ -64,7 +69,7 @@ function Overview({
         const dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
         if (dx || dy) {
           e.preventDefault()
-          move({ x: focus.x + dx * 0.035, y: focus.y + dy * 0.035 })
+          move({ x: fraction(focus.x + dx * 0.035), y: fraction(focus.y + dy * 0.035) })
         }
       }}
       onClick={(e) => {
@@ -74,10 +79,10 @@ function Overview({
       <Photo frame={frame} label="Overview of the left image" />
       <span
         style={{
-          width: `${100 / zoomX}%`,
-          height: `${100 / zoomY}%`,
-          left: `${100 * focus.x}%`,
-          top: `${100 * focus.y}%`,
+          width: `${100 * visible.width * w}%`,
+          height: `${100 * visible.height * h}%`,
+          left: `${50 + (visible.x - 0.5) * w * 100}%`,
+          top: `${50 + (visible.y - 0.5) * h * 100}%`,
         }}
       />
     </button>
@@ -107,7 +112,6 @@ type Props = {
   paired: boolean
   setPaired: (b: boolean) => void
 }
-const clamp = (v: number, z: number) => Math.max(0.5 / z, Math.min(1 - 0.5 / z, v))
 
 export function Inspect({
   left,
@@ -128,20 +132,14 @@ export function Inspect({
   )
   const pair = !differenceMode && paired
   const [ratio, setRatio] = useState(1)
-  // Magnify both panes by the same factor. In a narrow pair show extra vertical
-  // context instead of stretching either frame or leaving a wide empty border.
-  const aspect = left.width / left.height
-  const nativeAspect = aspect * (pair ? 2 : 1)
-  const displayAspect =
-    pair && zoom > 1 ? Math.max(nativeAspect / zoom, Math.min(nativeAspect, ratio)) : nativeAspect
-  const zoomY = (zoom * displayAspect) / nativeAspect
-  const point = { x: clamp(focus.x, zoom), y: clamp(focus.y, zoomY) }
-  const style = {
-    width: `${100 * zoom}%`,
-    height: `${100 * zoomY}%`,
-    left: `${(0.5 - point.x * zoom) * 100}%`,
-    top: `${(0.5 - point.y * zoomY) * 100}%`,
-  }
+  const { frame, span, padded, visible, style } = camera(
+    left.width / left.height,
+    ratio,
+    pair,
+    zoom,
+    focus,
+  )
+  const seam = split === 0 || split === 100 ? split : 50 + (split - 50) * span
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -154,11 +152,12 @@ export function Inspect({
     return () => observer.disconnect()
   }, [])
 
-  const bounds = displayAspect >= ratio ? { width: '100%' } : { height: '100%' }
+  const bounds = frame >= ratio ? { width: '100%' } : { height: '100%' }
   const active = useRef(false)
   function move(node: HTMLElement, x: number) {
     const box = node.getBoundingClientRect()
-    setSplit(Math.max(0, Math.min(100, Math.round((100 * (x - box.left)) / box.width))))
+    const width = Math.max(44, box.width * span)
+    setSplit(Math.round(100 * fraction(0.5 + (x - box.left - box.width / 2) / width)))
   }
 
   const first = error ?? left
@@ -166,8 +165,8 @@ export function Inspect({
     <div class="inspect">
       <div class="photo-space" ref={host}>
         <div
-          class={`photograph ${pair ? 'pair' : 'wipe'} ${zoom > 1 ? 'detail' : ''} ${probing ? 'probing' : ''}`}
-          style={{ ...bounds, aspectRatio: String(displayAspect) }}
+          class={`photograph ${pair ? 'pair' : 'wipe'} ${zoom > 1 ? 'detail' : ''} ${probing || padded ? 'probing' : ''}`}
+          style={{ ...bounds, aspectRatio: String(frame) }}
         >
           <div class="photo-half">
             <div class="crop" style={style}>
@@ -177,23 +176,30 @@ export function Inspect({
               />
               {probing && <span aria-hidden="true" class="pixel-marker" style={pixel.marker} />}
             </div>
-            <span class="label label-left">{error ? `Difference ×${gain}` : leftLabel}</span>
+            {(error || pair || split > 0) && (
+              <span class="label label-left">{error ? `Difference ×${gain}` : leftLabel}</span>
+            )}
           </div>
           {!error && (
             <>
               <div
                 class="photo-half right"
-                style={pair ? undefined : { clipPath: `inset(0 0 0 ${split}%)` }}
+                style={pair ? undefined : { clipPath: `inset(0 0 0 ${seam}%)` }}
               >
                 <div class="crop" style={style}>
                   <Photo frame={right} label={rightLabel} />
                   {probing && <span aria-hidden="true" class="pixel-marker" style={pixel.marker} />}
                 </div>
-                <span class="label label-right">{rightLabel}</span>
+                {(pair || split < 100) && <span class="label label-right">{rightLabel}</span>}
               </div>
               {!pair && (
                 <>
-                  <span class="seam" aria-hidden="true" style={{ left: `${split}%` }}>
+                  <span
+                    class="seam"
+                    aria-hidden="true"
+                    data-thin={span < 0.04}
+                    style={{ left: `${seam}%` }}
+                  >
                     <span>
                       <Icon id="swap" size={18} />
                     </span>
@@ -230,10 +236,9 @@ export function Inspect({
         {zoom > 1 && (
           <Overview
             hostRatio={ratio}
-            zoomX={zoom}
-            zoomY={zoomY}
+            visible={visible}
             frame={left}
-            focus={point}
+            focus={focus}
             move={setFocus}
           />
         )}

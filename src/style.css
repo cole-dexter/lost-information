@@ -130,6 +130,9 @@ h1:focus {
 .skip:focus {
   transform: translateY(0);
 }
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
 .museum {
   position: relative;
   overflow: clip;

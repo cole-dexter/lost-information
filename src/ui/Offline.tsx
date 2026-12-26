@@ -10,16 +10,32 @@ function ours(reg: ServiceWorkerRegistration) {
   )
 }
 
+function complete(worker: ServiceWorker, repair = false) {
+  return new Promise<boolean>((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    const timeout = setTimeout(() => finish(false), repair ? 90_000 : 5_000)
+    function finish(ok: boolean) {
+      clearTimeout(timeout)
+      port1.close()
+      resolve(ok)
+    }
+    port1.onmessage = (event) => finish(event.data === true)
+    worker.postMessage(repair ? 'museum-repair' : 'museum-check', [port2])
+  })
+}
+
 async function present() {
   const reg = await navigator.serviceWorker.getRegistration('/')
-  return Boolean(
-    reg && ours(reg) && reg.active && (await caches.keys()).some((key) => key.startsWith(prefix)),
-  )
+  return reg?.active && ours(reg) ? complete(reg.active) : false
 }
 
 async function install() {
   const previous = await navigator.serviceWorker.getRegistration('/')
   if (previous && !ours(previous)) throw new Error('Another app controls this address.')
+  if (previous?.active) {
+    if (await complete(previous.active, true)) return
+    throw new Error('Unable to restore the offline collection.')
+  }
   const reg = await navigator.serviceWorker.register(script, { scope: '/', updateViaCache: 'none' })
   const worker = reg.installing ?? reg.waiting ?? reg.active
   if (!worker) throw new Error('Service worker unavailable.')
@@ -55,13 +71,14 @@ async function remove() {
 
 export function Offline() {
   const [saved, setSaved] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(supported)
   const [error, setError] = useState(false)
   useEffect(() => {
     if (!supported) return
     void present()
       .then(setSaved)
       .catch(() => setError(true))
+      .finally(() => setBusy(false))
   }, [])
   if (!supported)
     return (
