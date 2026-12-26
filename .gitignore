@@ -1,0 +1,16 @@
+node_modules/
+dist/
+/artifacts/
+coverage/
+playwright-report/
+test-results/
+.models/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+.env
+.env.*
+.cloudflare/
+.wrangler/

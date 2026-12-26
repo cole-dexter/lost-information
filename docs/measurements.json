@@ -1,0 +1,239 @@
+{
+  "reference": {
+    "width": 768,
+    "height": 576,
+    "rawRgbBytes": 1327104,
+    "rgbSha256": "40cf5067ebd3b0648c73bb2bb8eb5876ca409ffa690a2b2385d71140cd0cbb63"
+  },
+  "units": "Packet bytes include framing. PSNR is in dB, null denotes +infinity. MAE measures RGB8 channel values.",
+  "gzip": {
+    "packetBytes": 1066779,
+    "packetSha256": "5a74ccf5d8f64cb1c3e264c8ed940c31c9116c191d5dbbda60bc6e45da611c87",
+    "bpp": 19.29215495,
+    "changed": 0,
+    "mae": 0,
+    "psnr": null,
+    "rgbSha256": "40cf5067ebd3b0648c73bb2bb8eb5876ca409ffa690a2b2385d71140cd0cbb63"
+  },
+  "jpeg": [
+    {
+      "quality": 1,
+      "packetBytes": 2022,
+      "packetSha256": "cb11d66890b4889e5876b1b724905fd445de9fead59a84e4d9012a037a5f4929",
+      "bpp": 0.03656684,
+      "changed": 442368,
+      "mae": 37.07955518,
+      "psnr": 14.38707984,
+      "rgbSha256": "ec0d7a31adf54c76f483475eeea228d06392010ea65b7395b192a42769dbd8f8"
+    },
+    {
+      "quality": 8,
+      "packetBytes": 6110,
+      "packetSha256": "1a1d29dc1759df5477cf9336a773e393bfd0fe4e0c7428bec56f2c85a99d0cf5",
+      "bpp": 0.11049624,
+      "changed": 442066,
+      "mae": 8.78423696,
+      "psnr": 26.01338599,
+      "rgbSha256": "8c7d720d50a7602ef9bd9cdb63e9c231195f512fd0b9c2ee9b58078eb48bd2f4"
+    },
+    {
+      "quality": 95,
+      "packetBytes": 190218,
+      "packetSha256": "8a1b61abfd9a1ad892570a0c2ec0b0f0551b806ce91ff3cc52792c007b364be3",
+      "bpp": 3.43999566,
+      "changed": 401229,
+      "mae": 1.41957827,
+      "psnr": 41.60609228,
+      "rgbSha256": "4d06584bb57ff3bd92336535c196d40d115ffebda07e73569d5db2faa3a3512b"
+    },
+    {
+      "quality": 100,
+      "packetBytes": 442911,
+      "packetSha256": "1bff30a5a23170af137d423525fb60f1e0cdc370767072a2f143b043d0982a22",
+      "bpp": 8.00981988,
+      "changed": 298316,
+      "mae": 0.37867718,
+      "psnr": 51.5088337,
+      "rgbSha256": "b4857c0fafb4b41acd34fc2e2b4dedab53453a5ad7371bc3cd2c18fca5a26fd3"
+    },
+    {
+      "target": 1000,
+      "quality": 1,
+      "packetBytes": 2022,
+      "packetSha256": "cb11d66890b4889e5876b1b724905fd445de9fead59a84e4d9012a037a5f4929",
+      "bpp": 0.03656684,
+      "changed": 442368,
+      "mae": 37.07955518,
+      "psnr": 14.38707984,
+      "rgbSha256": "ec0d7a31adf54c76f483475eeea228d06392010ea65b7395b192a42769dbd8f8"
+    },
+    {
+      "target": 6433,
+      "quality": 9,
+      "packetBytes": 6745,
+      "packetSha256": "f5d15955a288935dddb8997a6d1f2a8a91fc7ef8b3b763d7f33e11ea85f7aefe",
+      "bpp": 0.12197989,
+      "changed": 442199,
+      "mae": 8.23413839,
+      "psnr": 26.4733312,
+      "rgbSha256": "47756f9612baba90ca881dbd70911f0a3c7803e77e915f6ce176417f1c067243"
+    },
+    {
+      "target": 18961,
+      "quality": 29,
+      "packetBytes": 18692,
+      "packetSha256": "83d52fd36cdff9b5580788756cba22eb8e0fa7dab6f48d655710736d83188c2d",
+      "bpp": 0.3380353,
+      "changed": 440952,
+      "mae": 5.09265664,
+      "psnr": 30.12345718,
+      "rgbSha256": "719825d62f7f8b9fe2f84f036cc8aa3f2c9a7c24bbbaa48582f02cedf1ac8e44"
+    },
+    {
+      "target": 62993,
+      "quality": 80,
+      "packetBytes": 68522,
+      "packetSha256": "a868063e1d46233c19337793d759622444e5c12dd146757e689e7c7e8f8e7ae1",
+      "bpp": 1.23918547,
+      "changed": 428545,
+      "mae": 2.82095375,
+      "psnr": 35.06146302,
+      "rgbSha256": "afb4494d658fbc246f8795c1a776a192f36d4534593266b7d6cc55028d219a26"
+    },
+    {
+      "target": 51199,
+      "quality": 76,
+      "packetBytes": 50911,
+      "packetSha256": "377051dfe4c8e8ec2b3dcdc43d2a3db833acda28cec2b706e20539908aac200c",
+      "bpp": 0.92069951,
+      "changed": 432556,
+      "mae": 3.18541652,
+      "psnr": 33.95420701,
+      "rgbSha256": "d75acd1ea87431dfc56f18f7333a1081a8204ba180a7f3936d4ffeea135cc820"
+    }
+  ],
+  "learned": [
+    {
+      "level": 1,
+      "packetBytes": 6433,
+      "packetSha256": "5dce074dff79758ea571e902c9fd0479e9ac70c1f9da5f2a3f9d802bdd746233",
+      "bpp": 0.11633753,
+      "changed": 441992,
+      "mae": 5.811751,
+      "psnr": 28.87794445,
+      "rgbSha256": "089f7d88ca6ac149f1b548a31b169508577f6ca7d54cf6f9c9c3db3ed381247b"
+    },
+    {
+      "level": 4,
+      "packetBytes": 18961,
+      "packetSha256": "f13e5284b385abcc43eb14a565678e9badf93c5fba34aabeeb2fa1f572ac3f1e",
+      "bpp": 0.34290003,
+      "changed": 440474,
+      "mae": 3.91632683,
+      "psnr": 32.22396109,
+      "rgbSha256": "33db92980896cc0da3b1a779b2f5b43aa1f5c3a2ea5da9aecb3a4aed1770a728"
+    },
+    {
+      "level": 7,
+      "packetBytes": 62993,
+      "packetSha256": "28c54150b6845764ffd00563f8c04c443af80bf9504f060f71c56032ec40b73b",
+      "bpp": 1.13919633,
+      "changed": 435193,
+      "mae": 2.26670329,
+      "psnr": 37.31909229,
+      "rgbSha256": "82bb5d44d081676215b1fae772eb18b5a7c1bd42b3d45177d6f1d86766830fdd"
+    }
+  ],
+  "conditionalGeneration": [
+    {
+      "seed": 17,
+      "packetBytes": 51199,
+      "packetSha256": "b0cd4dc33b870fc2f9bc1421e40bd65e40b87c3e02d8ed25c6f1c9c527194e0a",
+      "bpp": 0.92590784,
+      "changed": 441499,
+      "mae": 7.34170645,
+      "psnr": 25.9630115,
+      "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
+    },
+    {
+      "seed": 83,
+      "packetBytes": 51199,
+      "packetSha256": "813d2fda8cf7bd4cddec8909210b7d64e805fd26900b0efc83a5de0003a4cf91",
+      "bpp": 0.92590784,
+      "changed": 441599,
+      "mae": 6.77407121,
+      "psnr": 26.79770311,
+      "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
+    },
+    {
+      "seed": 241,
+      "packetBytes": 51199,
+      "packetSha256": "69d7438430490f202bfda448bf2e06c8381920a5d882627ff8857cf3605f6425",
+      "bpp": 0.92590784,
+      "changed": 441882,
+      "mae": 7.25757816,
+      "psnr": 26.18825971,
+      "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
+    }
+  ],
+  "withinCondition": [
+    {
+      "seeds": [
+        17,
+        83
+      ],
+      "changed": 441558,
+      "mae": 6.63150665,
+      "psnr": 26.83000974
+    },
+    {
+      "seeds": [
+        17,
+        241
+      ],
+      "changed": 441754,
+      "mae": 7.02447811,
+      "psnr": 26.33789707
+    },
+    {
+      "seeds": [
+        83,
+        241
+      ],
+      "changed": 441794,
+      "mae": 6.63067401,
+      "psnr": 26.99706968
+    }
+  ],
+  "language": {
+    "modelBytes": 32024,
+    "modelSha256": "3c48c0464335a7eac19ffd6e45039ec67817e40a558bea79a07e266573b79485",
+    "messages": [
+      {
+        "preset": "Passage",
+        "inputBytes": 112,
+        "inputSha256": "6ff87790ac68db126c45c6d6a870239d4bc54fa10c97def5009671ceab6f8947",
+        "idealBits": 290.48689597,
+        "arithmeticBits": 291,
+        "headerBytes": 8,
+        "paddingBits": 5,
+        "packetBytes": 45,
+        "packetSha256": "338b6fcaf7fc046bdc1a8eac351b3344cb9d30a35eb956c8c58b4fd6f02414a2",
+        "gzipBytes": 69
+      },
+      {
+        "preset": "Noise",
+        "seed": 2026,
+        "inputBytes": 112,
+        "inputSha256": "f90aca342b0349ac9ef64a0066467544aa273567490408212a6e05f330a32b77",
+        "idealBits": 1469.31995052,
+        "arithmeticBits": 1470,
+        "headerBytes": 8,
+        "paddingBits": 2,
+        "packetBytes": 192,
+        "packetSha256": "8e420825e40227f5e75772916f4ae554436e3db7addc4d79dc1f214b1065b1d2",
+        "gzipBytes": 131
+      }
+    ]
+  }
+}

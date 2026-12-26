@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "width": 768,
+  "height": 576,
+  "original": {
+    "file": "morpho.jpg",
+    "bytes": 1202605,
+    "sha256": "2ee14584f2d071b19451d3d132ebf46678609f00cbf32787fe76adc186d061e4"
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "python": "3.12.14",
+    "torch": "2.13.0+cpu",
+    "numpy": "1.26.4",
+    "pillow": "13.0.0"
+  },
+  "source": {
+    "file": "reference.png",
+    "bytes": 704682,
+    "sha256": "0e6fc124a234c2754d34c63dc7b715292fef3381e8f9947948251891feed2267",
+    "rgbSha256": "40cf5067ebd3b0648c73bb2bb8eb5876ca409ffa690a2b2385d71140cd0cbb63"
+  },
+  "learned": {
+    "model": "bmshj2018-factorized",
+    "version": "1.2.8",
+    "objective": "mse",
+    "headerBytes": 9,
+    "levels": [
+      {
+        "quality": 1,
+        "checkpoint": {
+          "file": "bmshj2018-factorized-prior-1-446d5c7f.pth.tar",
+          "bytes": 12064291,
+          "sha256": "446d5c7f56d4d5108dc7fb2532cbe45bbf2e78f1778384b04526a8fcd641f5c5"
+        },
+        "decoderTensorBytes": 6078540,
+        "wire": {
+          "file": "q1.mif",
+          "bytes": 6433,
+          "sha256": "5dce074dff79758ea571e902c9fd0479e9ac70c1f9da5f2a3f9d802bdd746233"
+        },
+        "output": {
+          "file": "q1.png",
+          "bytes": 429217,
+          "sha256": "9f09ce74171e87836bf1c1e89e5e0326f5ee57c15d4e38d6b77c13a53c55da2b",
+          "rgbSha256": "089f7d88ca6ac149f1b548a31b169508577f6ca7d54cf6f9c9c3db3ed381247b"
+        },
+        "metrics": {
+          "mae": 5.811751000675154,
+          "psnr": 28.877944454749944,
+          "changed": 441992
+        }
+      },
+      {
+        "quality": 4,
+        "checkpoint": {
+          "file": "bmshj2018-factorized-prior-4-1ed4405a.pth.tar",
+          "bytes": 12157987,
+          "sha256": "1ed4405a126e2b9eec3ee82cbc443738c0547c7ea1389204d607273257cf769d"
+        },
+        "decoderTensorBytes": 6172236,
+        "wire": {
+          "file": "q4.mif",
+          "bytes": 18961,
+          "sha256": "f13e5284b385abcc43eb14a565678e9badf93c5fba34aabeeb2fa1f572ac3f1e"
+        },
+        "output": {
+          "file": "q4.png",
+          "bytes": 476901,
+          "sha256": "6497623e1f40b8b84e14442d7905759f3f0bfac8efa2bbbc200bef98e85bb2db",
+          "rgbSha256": "33db92980896cc0da3b1a779b2f5b43aa1f5c3a2ea5da9aecb3a4aed1770a728"
+        },
+        "metrics": {
+          "mae": 3.9163268289448303,
+          "psnr": 32.22396109066712,
+          "changed": 440474
+        }
+      },
+      {
+        "quality": 7,
+        "checkpoint": {
+          "file": "bmshj2018-factorized-prior-7-6dfd6734.pth.tar",
+          "bytes": 28887360,
+          "sha256": "6dfd6734f875c4334079fa9511f795f5dc097e9c3d81cb2f06527068da5ed6f0"
+        },
+        "decoderTensorBytes": 14852172,
+        "wire": {
+          "file": "q7.mif",
+          "bytes": 62993,
+          "sha256": "28c54150b6845764ffd00563f8c04c443af80bf9504f060f71c56032ec40b73b"
+        },
+        "output": {
+          "file": "q7.png",
+          "bytes": 576553,
+          "sha256": "5d2a39fc1fb618ba393030256b5c9f6677020b88ef6b7f1efb4f2697239d6d77",
+          "rgbSha256": "82bb5d44d081676215b1fae772eb18b5a7c1bd42b3d45177d6f1d86766830fdd"
+        },
+        "metrics": {
+          "mae": 2.2667032877604165,
+          "psnr": 37.31909229490461,
+          "changed": 435193
+        }
+      }
+    ]
+  },
+  "diffusion": {
+    "model": "CompVis/ldm-super-resolution-4x-openimages",
+    "revision": "0b55ddf931a8e3a1b426b3a50ddcf325ff84f668",
+    "version": "0.43.0",
+    "steps": 50,
+    "scheduler": "DDIM",
+    "eta": 0,
+    "files": {
+      "model_index.json": {
+        "bytes": 248,
+        "sha256": "e11242c98f43fbe00b540d13099bc0d985524f399c9eb72e6c88fe371e6c2bba"
+      },
+      "unet/config.json": {
+        "bytes": 873,
+        "sha256": "ed247e46ef8887aeeeaede9f8e1c04bfa0ec227a15d87a62b95ce34d6aac1b2c"
+      },
+      "vqvae/config.json": {
+        "bytes": 713,
+        "sha256": "d7f8c701978c486cc24c57784fe685d7a7083820f1db620e639901fc0ec01948"
+      },
+      "scheduler/scheduler_config.json": {
+        "bytes": 286,
+        "sha256": "4e7f8fc406951a0c6248e69a04d4f913f92c2ce40aafca301b06dd111f49ff9f"
+      },
+      "unet/diffusion_pytorch_model.fp16.safetensors": {
+        "bytes": 227280286,
+        "sha256": "b369482570c4a798a3522aacf94aee557305005aecaa96d34fb108d975de481f"
+      },
+      "vqvae/diffusion_pytorch_model.fp16.safetensors": {
+        "bytes": 110668188,
+        "sha256": "b9e501d1cf3f08775380bf6a4676bdced4f1896963cb9c41db550631c6c9e71c"
+      }
+    },
+    "weightsBytes": 337948474,
+    "condition": {
+      "file": "condition.png",
+      "bytes": 51195,
+      "sha256": "3574b58853513180afb72d443f87f7b50a7360ea4d96073bce9d459c4a0915ec",
+      "rgbSha256": "0dcfb7c6e84306f911196eabf0f69ded99485c450c4cc660f1926de5969235a2"
+    },
+    "width": 192,
+    "height": 144,
+    "seedBytes": 4,
+    "samples": [
+      {
+        "seed": 17,
+        "output": {
+          "file": "seed-17.png",
+          "bytes": 761868,
+          "sha256": "0dc5f6a52e16dfa0e1d0e0b7ba4e4956434510018750da5d5f685027b4436ca1",
+          "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
+        },
+        "metrics": {
+          "mae": 7.341706452546297,
+          "psnr": 25.963011503105946,
+          "changed": 441499
+        }
+      },
+      {
+        "seed": 83,
+        "output": {
+          "file": "seed-83.png",
+          "bytes": 719235,
+          "sha256": "aa80f7e20a8a889730913ecd80257b7a662953671163f958048be2dbadfd6da5",
+          "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
+        },
+        "metrics": {
+          "mae": 6.774071210696373,
+          "psnr": 26.797703109094968,
+          "changed": 441599
+        }
+      },
+      {
+        "seed": 241,
+        "output": {
+          "file": "seed-241.png",
+          "bytes": 747730,
+          "sha256": "c50ba7d41d12f333856d56079a105bede6f2e6dc60fa054d9991ade8fe952b5d",
+          "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
+        },
+        "metrics": {
+          "mae": 7.257578155140818,
+          "psnr": 26.188259707266187,
+          "changed": 441882
+        }
+      }
+    ]
+  }
+}

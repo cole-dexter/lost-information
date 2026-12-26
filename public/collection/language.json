@@ -1,0 +1,14 @@
+{
+  "format": "MLM1",
+  "bytes": 32024,
+  "sha256": "3c48c0464335a7eac19ffd6e45039ec67817e40a558bea79a07e266573b79485",
+  "seed": 1876,
+  "context": 6,
+  "embedding": 16,
+  "hidden": 64,
+  "epochs": 14,
+  "batch": 512,
+  "parameters": 26960,
+  "corpusBytes": 329648,
+  "corpusSha256": "5627d609c7e1d95dfe699b416d4f8144b456de44ca3d28d1dbc58318eef6d949"
+}
