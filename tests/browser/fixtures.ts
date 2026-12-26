@@ -60,10 +60,10 @@ export async function noOverflow(page: Page) {
     )
   expect(overflow).toEqual([])
 }
-export async function saveFile(page: Page, control: string) {
+export async function saveFile(page: Page, control: string, asLink = false) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    button(page, control).click(),
+    (asLink ? link(page, control) : button(page, control)).click(),
   ])
   return { file: download.suggestedFilename(), bytes: await readFile(await download.path()) }
 }

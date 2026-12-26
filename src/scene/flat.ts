@@ -4,24 +4,34 @@ import { coreRadius, random, type SceneState, type Sculpture, scaleOf } from './
 export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Sculpture {
   let state = initial
   const ctx = canvas.getContext('2d')
-  function draw() {
-    if (!ctx) return
-    const { plate, butterfly, hero, packed, ratio, yaw, pitch } = state
+  function pose() {
+    // Reuse the painted bitmap during drags, especially on touch devices.
+    const { yaw, pitch } = state
+    const width = Math.cos(0.23 - yaw) / Math.cos(0.23)
+    canvas.style.transform =
+      yaw || pitch ? `rotate(${yaw * 0.26}rad) scale(${width}, ${Math.cos(pitch)})` : ''
+  }
+  function draw(resizeOnly = false) {
+    if (!ctx || !canvas.clientWidth || !canvas.clientHeight) return
+    const { plate, butterfly, hero, packed, ratio } = state
     const rng = random(34522)
-    const dpr = Math.min(1.5, devicePixelRatio)
-    const w = Math.round(canvas.clientWidth * dpr)
+    const dpr = Math.min(
+      1.5,
+      devicePixelRatio,
+      Math.sqrt(2_400_000 / (canvas.clientWidth * canvas.clientHeight)),
+    )
+    const w = Math.floor(canvas.clientWidth * dpr)
+    const h = Math.floor(canvas.clientHeight * dpr)
+    if (resizeOnly && canvas.width === w && canvas.height === h) return
     canvas.width = w
-    const h = Math.round(canvas.clientHeight * dpr)
     canvas.height = h
     const unit = Math.min(w / (hero ? 4.72 : 4.22), h / 3.05)
     const [pw, ph] = scaleOf(plate, butterfly).map((x) => x * unit)
-    const pixels = plate.getContext('2d')?.getImageData(0, 0, plate.width, plate.height).data
-    if (!pixels) return
     ctx.clearRect(0, 0, w, h)
     ctx.save()
     ctx.translate(w / 2, h / 2)
-    ctx.rotate((butterfly ? -0.2 : 0) + yaw * 0.26)
-    ctx.scale(Math.cos(0.23 - yaw), Math.cos(pitch))
+    ctx.rotate(butterfly ? -0.2 : 0)
+    ctx.scale(Math.cos(0.23), 1)
     if (!packed) {
       ctx.drawImage(plate, -pw / 2, -ph / 2, pw, ph)
       if (hero && butterfly) {
@@ -33,6 +43,15 @@ export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Scul
         ctx.fillRect(0.06 * pw, -ph / 2, 0.45 * pw, ph)
         ctx.globalCompositeOperation = 'source-over'
       }
+    }
+    if (!packed && (!hero || !butterfly)) {
+      ctx.restore()
+      return
+    }
+    const pixels = plate.getContext('2d')?.getImageData(0, 0, plate.width, plate.height).data
+    if (!pixels) {
+      ctx.restore()
+      return
     }
     const radius = coreRadius(ratio) * unit
     for (let i = 0; i < 21000; i++) {
@@ -48,7 +67,7 @@ export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Scul
         x = Math.cos(angle) * r
         y = Math.sin(angle) * r
       } else {
-        if (!hero || a < 0.53 || !butterfly) continue
+        if (a < 0.53) continue
         const drag = (a - 0.51) * pw
         x += rng() ** 3 * drag
         y += (rng() - 0.5) * rng() * drag * 1.6
@@ -61,13 +80,20 @@ export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Scul
     }
     ctx.restore()
   }
-  const observer = new ResizeObserver(draw)
+  const observer = new ResizeObserver(() => draw(true))
   observer.observe(canvas)
   draw()
+  pose()
   return {
     update(next) {
+      const changed =
+        state.plate !== next.plate ||
+        state.hero !== next.hero ||
+        state.packed !== next.packed ||
+        (next.packed && state.ratio !== next.ratio)
       state = next
-      draw()
+      if (changed) draw()
+      pose()
     },
     destroy() {
       observer.disconnect()

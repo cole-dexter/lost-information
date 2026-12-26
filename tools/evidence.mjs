@@ -48,8 +48,11 @@ async function capture(browser, route, viewport, name, buttons = [], flat = fals
   try {
     await page.goto(`${base}/#${route}`)
     if (route !== 'foyer') await page.locator('.packet-size strong').waitFor()
-    for (const button of buttons)
-      await page.getByRole('button', { name: button, exact: true }).click()
+    for (const action of buttons) {
+      if (typeof action === 'function') await action(page)
+      else await page.getByRole('button', { name: action, exact: true }).click()
+    }
+    if (route !== 'foyer') await page.locator('.packet-size strong').waitFor()
     if (route === 'foyer' || route === 'lossless')
       await page.locator(`[data-render=${flat ? 'flat' : 'webgl'}]`).waitFor()
     await page.evaluate(() => document.fonts.ready)
@@ -75,7 +78,7 @@ async function capture(browser, route, viewport, name, buttons = [], flat = fals
 async function measure(browser) {
   const page = await open(browser, desktop)
   await page.addInitScript(() => {
-    const metrics = { readyMs: 0, clears: 0, maxPoints: 0 }
+    const metrics = { readyMs: 0, clears: 0, maxPoints: 0, counts: [] }
     window.museumProbe = metrics
     const observer = new MutationObserver(() => {
       if (document.querySelector('[data-render=webgl]')) {
@@ -96,7 +99,10 @@ async function measure(browser) {
       return clear.apply(this, args)
     }
     gl.drawArrays = function (mode, first, count) {
-      if (mode === this.POINTS) metrics.maxPoints = Math.max(metrics.maxPoints, count)
+      if (mode === this.POINTS) {
+        metrics.maxPoints = Math.max(metrics.maxPoints, count)
+        if (count > 1060) metrics.counts.push(count)
+      }
       return draw.call(this, mode, first, count)
     }
   })
@@ -108,6 +114,7 @@ async function measure(browser) {
     const items = ['navigation', 'resource'].flatMap((type) => performance.getEntriesByType(type))
     const gl = document.querySelector('.canvas-wrap canvas').getContext('webgl2')
     const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const { antialias, depth, stencil } = gl.getContextAttributes()
     return {
       readyMs: Math.round(window.museumProbe.readyMs),
       firstContentfulPaintMs: Math.round(
@@ -116,6 +123,7 @@ async function measure(browser) {
       encodedBodyBytes: items.reduce((n, x) => n + x.encodedBodySize, 0),
       transferBytes: items.reduce((n, x) => n + x.transferSize, 0),
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unavailable',
+      buffers: { antialias, depth, stencil },
       requests: items.map((x) => ({
         file: new URL(x.name).pathname,
         bodyBytes: x.encodedBodySize,
@@ -128,6 +136,7 @@ async function measure(browser) {
     const probe = window.museumProbe
     // The Three.js renderer performs one clear per presented scene.
     const first = probe.clears
+    const from = probe.counts.length
     const time = performance.now()
     await new Promise((done) => setTimeout(done, 6000))
     const elapsedMs = Math.round(performance.now() - time)
@@ -139,6 +148,7 @@ async function measure(browser) {
       rendersPerSecond: Math.round((10000 * renders) / elapsedMs) / 10,
       buffer: [width, height],
       maxPointsPerDraw: probe.maxPoints,
+      animatedParticleCounts: [...new Set(probe.counts.slice(from))],
     }
   })
   await page.getByRole('button', { name: 'Pause motion' }).click()
@@ -176,8 +186,16 @@ try {
     await capture(browser, 'foyer', phone, 'phone')
     await capture(browser, 'lossless', desktop, 'packed', ['Packed'])
     await capture(browser, 'lossy', desktop, 'jpeg', ['4× · Magnify 4 times'])
+    await capture(browser, 'lossy', desktop, 'difference', ['Difference'])
     await capture(browser, 'learned', tablet, 'tablet')
     await capture(browser, 'generative', desktop, 'diffusion')
+    await capture(browser, 'generative', desktop, 'seeds', [
+      async (page) => {
+        await page.getByRole('combobox', { name: 'Compare with' }).selectOption('1')
+        await page.getByRole('img', { name: 'Seed 83', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Read RGB' }).click()
+      },
+    ])
     await capture(browser, 'generative', phone, 'detail')
     await capture(browser, 'language', desktop, 'language')
     await capture(await engine(true), 'foyer', { width: 1280, height: 800 }, 'fallback', [], true)

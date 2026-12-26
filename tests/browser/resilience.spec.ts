@@ -70,6 +70,8 @@ test('offline is opt-in, all experiments reload without a network and removal is
   await context.setOffline(true)
   await page.reload()
   await packet(page, 45)
+  await page.goto('/index.html#learned')
+  await packet(page, 18961)
   for (const [route, bytes] of [
     ['lossless', 1066779],
     ['lossy', 6110],

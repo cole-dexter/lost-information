@@ -27,17 +27,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
+  const index = request.mode === 'navigate' && url.pathname === '/index.html'
+  const path = index ? '/' : url.pathname
   if (
     request.method !== 'GET' ||
     url.origin !== self.location.origin ||
     url.search ||
-    !allowed.has(url.pathname)
+    !allowed.has(path)
   )
     return
   // Module and font fetches may carry a different Origin header than the
   // installation request. Every item on this same-origin allowlist is a single
   // public static file with no user-specific variation.
   event.respondWith(
-    caches.match(request, { cacheName, ignoreVary: true }).then((hit) => hit ?? fetch(request)),
+    caches
+      .match(index ? '/' : request, { cacheName, ignoreVary: true })
+      .then((hit) => hit ?? fetch(request)),
   )
 })

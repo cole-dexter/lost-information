@@ -55,6 +55,11 @@ export function Notes({ close }: { close: () => void }) {
           are scaled to your screen. Measurements use the full raster.
         </p>
         <p>
+          Choose Read RGB to mark a pixel and read both sets of channel values. With that button
+          focused, the arrow keys move one pixel at a time. X and Y start at zero in the top left.
+          These numbers come from the two unlit images, before any difference gain.
+        </p>
+        <p>
           Difference shows per-channel absolute errors at the selected gain, clipped at 255. Black
           means the two pixels match. Restoring the source always reads the saved reference. Moving
           backwards cannot undo a lossy operation.

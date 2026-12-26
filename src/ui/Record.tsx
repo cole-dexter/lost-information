@@ -58,6 +58,7 @@ export function RecordModal({
   const peer = source !== left ? measure(left, result.decoded) : undefined
   const leftVsSource = peer ? measure(source, left) : undefined
   const sample = diffusion?.samples[index]
+  const display = learned?.output ?? sample?.output
   const base =
     'museum-' +
     mode +
@@ -217,9 +218,7 @@ export function RecordModal({
               </Row>
             </>
           )}
-          {(learned || sample) && (
-            <Row term="Display PNG">{bytes((learned ?? sample)?.output.bytes ?? 0)}</Row>
-          )}
+          {display && <Row term="Display PNG">{bytes(display.bytes)}</Row>}
         </dl>
         {(learned || diffusion) && (
           <p>
@@ -281,6 +280,22 @@ export function RecordModal({
           <Icon id="save" />
           Save data · JSON
         </button>
+        {!localSize && (
+          <a
+            class="text-action"
+            href={`/collection/${REFERENCE.file}`}
+            download="museum-reference.png"
+          >
+            <Icon id="save" />
+            Reference PNG
+          </a>
+        )}
+        {display && (
+          <a class="text-action" href={`/collection/${display.file}`} download={`${base}.png`}>
+            <Icon id="save" />
+            Output PNG
+          </a>
+        )}
       </div>
     </Modal>
   )

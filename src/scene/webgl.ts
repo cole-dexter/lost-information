@@ -68,6 +68,8 @@ export function createScene(
     context,
     alpha: true,
     antialias: false,
+    depth: false,
+    stencil: false,
     powerPreference: 'low-power',
   })
   renderer.setClearColor(0, 0)

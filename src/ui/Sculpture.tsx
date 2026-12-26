@@ -55,6 +55,9 @@ export function Sculpture({
     const ctx = canvas.getContext('webgl2', {
       alpha: true,
       antialias: false,
+      // All three transparent layers are drawn in order without depth tests.
+      depth: false,
+      stencil: false,
       powerPreference: 'low-power',
     })
     if (ctx) {

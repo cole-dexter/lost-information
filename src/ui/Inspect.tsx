@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { difference, type Raster, rgba } from '../codec/pixels.ts'
 import { Icon } from './common.tsx'
+import { PixelProbe, pickPixel } from './PixelProbe.tsx'
 
 export function Photo({ frame, label }: { frame: Raster; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -33,7 +34,10 @@ function Overview({
   const active = useRef(false)
   function locate(node: HTMLElement, x: number, y: number) {
     const box = node.getBoundingClientRect()
-    move({ x: (x - box.left) / box.width, y: (y - box.top) / box.height })
+    move({
+      x: Math.min(1, Math.max(0, (x - box.left) / box.width)),
+      y: Math.min(1, Math.max(0, (y - box.top) / box.height)),
+    })
   }
   return (
     <button
@@ -85,8 +89,12 @@ export function useLens(wingDetail: boolean) {
   const [split, setSplit] = useState(50)
   const [zoom, setZoom] = useState(wingDetail ? 4 : 1)
   const [gain, setGain] = useState(6)
-  const [focus, setFocus] = useState({ x: 0.832, y: 0.433 })
-  return { split, setSplit, zoom, setZoom, gain, setGain, focus, setFocus }
+  const [reading, setReading] = useState(false)
+  // Start the generative comparison on one pale marking along the wing.
+  const [focus, setFocus] = useState(
+    wingDetail ? { x: 626.5 / 768, y: 268.5 / 576 } : { x: 0.832, y: 0.433 },
+  )
+  return { split, setSplit, zoom, setZoom, gain, setGain, focus, setFocus, reading, setReading }
 }
 
 type Props = {
@@ -112,6 +120,8 @@ export function Inspect({
   setPaired,
 }: Props) {
   const { split, setSplit, zoom, setZoom, gain, setGain, focus, setFocus } = lens
+  const probing = lens.reading && zoom > 1
+  const pixel = pickPixel(left, focus)
   const error = useMemo(
     () => (differenceMode ? difference(left, right, gain) : undefined),
     [differenceMode, left, right, gain],
@@ -156,7 +166,7 @@ export function Inspect({
     <div class="inspect">
       <div class="photo-space" ref={host}>
         <div
-          class={`photograph ${pair ? 'pair' : 'wipe'} ${zoom > 1 ? 'detail' : ''}`}
+          class={`photograph ${pair ? 'pair' : 'wipe'} ${zoom > 1 ? 'detail' : ''} ${probing ? 'probing' : ''}`}
           style={{ ...bounds, aspectRatio: String(displayAspect) }}
         >
           <div class="photo-half">
@@ -165,6 +175,7 @@ export function Inspect({
                 frame={first}
                 label={error ? `Absolute RGB difference times ${gain}` : leftLabel}
               />
+              {probing && <span aria-hidden="true" class="pixel-marker" style={pixel.marker} />}
             </div>
             <span class="label label-left">{error ? `Difference ×${gain}` : leftLabel}</span>
           </div>
@@ -176,6 +187,7 @@ export function Inspect({
               >
                 <div class="crop" style={style}>
                   <Photo frame={right} label={rightLabel} />
+                  {probing && <span aria-hidden="true" class="pixel-marker" style={pixel.marker} />}
                 </div>
                 <span class="label label-right">{rightLabel}</span>
               </div>
@@ -271,15 +283,26 @@ export function Inspect({
           ))}
         </fieldset>
       </div>
-      <p class="caption">
-        {zoom > 1
-          ? 'Move the box on the small image to inspect another detail.'
-          : error
+      {zoom > 1 ? (
+        <PixelProbe
+          left={left}
+          right={right}
+          leftLabel={leftLabel}
+          rightLabel={rightLabel}
+          pixel={pixel}
+          move={setFocus}
+          active={probing}
+          toggle={() => lens.setReading(!probing)}
+        />
+      ) : (
+        <p class="caption">
+          {error
             ? 'Black means identical. Brighter channels show larger errors.'
             : pair
               ? 'Both frames show the same area. Magnify to compare fine detail.'
               : 'Drag the divider or use its arrow keys to reveal either image.'}
-      </p>
+        </p>
+      )}
     </div>
   )
 }
