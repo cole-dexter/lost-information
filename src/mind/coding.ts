@@ -1,12 +1,24 @@
 import { gunzipSync, gzipSync } from 'fflate'
-import { type ArithmeticModel, compressText, expandText, MAX_MESSAGE } from '../codec/arithmetic.ts'
+import {
+  type ArithmeticModel,
+  type CodingStep,
+  compressText,
+  expandText,
+  MAX_MESSAGE,
+} from '../codec/arithmetic.ts'
 import type { Bytes } from '../codec/pixels.ts'
-import { type Predict, predictor } from '../codec/predictor.ts'
-import { type Trace, transformer, type Weights } from './transformer.ts'
+import { MODEL_BYTES, type Predict, predictor } from '../codec/predictor.ts'
+import { TRANSFORMER_BYTES, type Trace, transformer, type Weights } from './transformer.ts'
 
 export type Coder = ArithmeticModel | 'gzip'
 export type Models = { weights: Weights; mlp: Bytes }
 export const CODERS: Coder[] = ['gzip', 'context', 'mlp', 'transformer']
+export const cost: Record<Coder, number> = {
+  gzip: 0,
+  context: 0,
+  mlp: MODEL_BYTES,
+  transformer: TRANSFORMER_BYTES,
+}
 export const NAMES = {
   gzip: 'Gzip',
   context: 'Adaptive pairs',
@@ -84,6 +96,8 @@ export function boundedText(input: string, limit: number) {
   let n = 0,
     text = ''
   for (const char of input) {
+    // An isolated UTF-16 surrogate would silently turn into U+FFFD on encode.
+    if (char.length === 1 && char.charCodeAt(0) >= 0xd800 && char.charCodeAt(0) <= 0xdfff) break
     const k = encoder.encode(char).length
     if (k + n > limit) break
     n += k
@@ -95,11 +109,19 @@ export function boundedText(input: string, limit: number) {
 export function follow(data: Bytes, weights: Weights) {
   const trace: Trace[] = []
   const predict = transformer(weights, trace)
-  const packet = compressText(data, predict, 'transformer')
+  const intervals: CodingStep[] = []
+  const packet = compressText(data, predict, 'transformer', intervals)
   // One additional prediction at end of prompt, never coded.
   predict(data, data.length)
   const decoded = expandText(packet.wire, transformer(weights), 'transformer')
   verifyBytes(data, decoded)
-  return { data, trace, packet, decoded }
+  const embeddings = trace.map(({ position, symbol, states }) => {
+    const width = states[0].length
+    return {
+      token: weights.token.slice(symbol * width, (symbol + 1) * width),
+      offset: weights.position.slice(position * width, (position + 1) * width),
+    }
+  })
+  return { data, trace, packet, decoded, embeddings, intervals }
 }
 export type Thought = ReturnType<typeof follow>

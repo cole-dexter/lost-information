@@ -123,7 +123,7 @@ def interval(low, high, row, byte):
     return low + size * int(row[byte]) // total, low + size * int(row[byte + 1]) // total - 1
 
 
-def encode(data, name):
+def encode(data, name, trace=None):
     if len(data) > 512:
         raise ValueError("Message too long")
     model = network(name)
@@ -132,7 +132,9 @@ def encode(data, name):
     for i, byte in enumerate(data):
         row = model(data, i)
         ideal -= math.log2((row[byte + 1] - row[byte]) / row[-1])
-        low, high = interval(low, high, row, byte)
+        lo, hi = low, high
+        narrow_low, narrow_high = interval(low, high, row, byte)
+        low, high = narrow_low, narrow_high
         while True:
             if high < HALF:
                 bits += "0" + "1" * deferred
@@ -146,6 +148,9 @@ def encode(data, name):
             else:
                 break
             low, high = 2 * (low - base), 2 * (high - base) + 1
+        if trace is not None:
+            trace.append({"low": lo, "high": hi, "narrowLow": narrow_low, "narrowHigh": narrow_high,
+                          "nextLow": low, "nextHigh": high, "written": len(bits), "deferred": deferred})
     bits += ("0" + "1" * (deferred + 1)) if low < QUARTER else ("1" + "0" * (deferred + 1))
     packed = int(bits.ljust((len(bits) + 7) // 8 * 8, "0"), 2).to_bytes((len(bits) + 7) // 8, "big")
     return struct.pack(">4sI", FORMATS[name], len(data)) + packed, len(bits), ideal

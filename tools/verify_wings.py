@@ -17,7 +17,7 @@ LIGHT = ["rain", "light", "wing", "leaf", "river", "glass", "moon", "bell"]
 VERBS = ["shakes", "touches", "finds", "passes", "covers", "leaves", "greets", "crosses"]
 
 
-def example(pattern, length, noise, seed):
+def generator(seed):
     mask = 0xffffffff
     x = seed * 0x9e3779b9 & mask
 
@@ -28,6 +28,20 @@ def example(pattern, length, noise, seed):
         x ^= x << 5 & mask
         return x
 
+    return draw
+
+
+def permutation(n):
+    order = list(range(n))
+    draw = generator(2026)
+    for i in range(n - 1, 0, -1):
+        j = draw() * (i + 1) >> 32
+        order[i], order[j] = order[j], order[i]
+    return order
+
+
+def example(pattern, length, noise, seed):
+    draw = generator(seed)
     if pattern == "pulse":
         offset = (draw() >> 24) % 5
         return (b"wing " * (length // 5 + 2))[offset:offset+length], 0
@@ -60,16 +74,28 @@ def verify_trials():
     if results["mlp"] != sha(MLP_PATH.read_bytes()) or results["transformer"] != sha((MIND / "transformer.bin").read_bytes()):
         raise ValueError("Model mismatch")
     seen = 0
+    coverage = {(n, pattern, reordered)
+                for n in [64, 192, 384]
+                for pattern in ["pulse", "grammar", "mixed", "uniform"]
+                for reordered in (False, True)}
     for group in results["experiments"]:
         spec = group["plan"]
         n = spec["length"]
+        order = group.get("order")
+        coverage.remove((n, spec["pattern"], order is not None))
+        if order is not None and order != permutation(n):
+            raise ValueError("Different permutation")
         sizes = collections.defaultdict(list)
         for seed, row in zip(SEEDS, group["rows"], strict=True):
             data, replaced = example(**spec, seed=seed)
+            if order is not None:
+                data = bytes(data[k] for k in order)
             if row["seed"] != seed or row["inputSha256"] != sha(data) or replaced != row["replaced"]:
                 raise ValueError("Fixture mismatch")
             counts = collections.Counter(data)
             close(-sum(c / n * math.log2(c / n) for c in counts.values()), row["entropy"])
+            if [entry["coder"] for entry in row["packets"]] != ["gzip","context","mlp","transformer"]:
+                raise ValueError("Unexpected coders")
             for entry in row["packets"]:
                 name = entry["coder"]
                 wire = base64.b64decode(entry["base64"], validate=True)
@@ -91,10 +117,10 @@ def verify_trials():
             values = sizes[row["coder"]]
             close(statistics.mean(values), row["mean"])
             close(statistics.stdev(values), row["sd"])
-        print(spec, "all streams match", flush=True)
-    if seen != 384:
-        raise ValueError("Expected 384 packets")
-    print("All 384 reference decodes passed.")
+        print(spec, "original" if order is None else "shuffled", "all streams match", flush=True)
+    if seen != 768 or coverage:
+        raise ValueError("Expected 768 packets")
+    print("All 768 reference decodes passed.")
 
 
 def scores(x, y):

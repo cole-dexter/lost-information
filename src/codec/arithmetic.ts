@@ -9,15 +9,32 @@ const HALF = 2 ** 31,
   MAGIC = { mlp: 0x4d4c4131, transformer: 0x4d545231, context: 0x4d4b5431 }
 export type ArithmeticModel = keyof typeof MAGIC
 
+/** Inclusive endpoints. Bit offsets omit the header and end before termination.
+ * One middle-half decision can be deferred across several inputs. */
+export type CodingStep = {
+  low: number
+  high: number
+  narrowLow: number
+  narrowHigh: number
+  nextLow: number
+  nextHigh: number
+  written: number
+  deferred: number
+}
+
 /** Integer inclusive interval. Encoders and decoders perform the very same
  * renormalizations, including the middle-half (underflow) case. */
 class Interval {
   low = 0
   high = TOP
+  narrowLow = 0
+  narrowHigh = TOP
   update(cdf: Uint32Array, byte: number, shift: (offset: number) => void) {
     const width = this.high - this.low + 1
     this.high = this.low + Math.floor((width * cdf[byte + 1]) / cdf[256]) - 1
     this.low += Math.floor((width * cdf[byte]) / cdf[256])
+    this.narrowLow = this.low
+    this.narrowHigh = this.high
     while (true) {
       let offset: number
       if (this.high < HALF) offset = 0
@@ -31,7 +48,12 @@ class Interval {
   }
 }
 
-export function compressText(input: Bytes, predict: Predict, model: ArithmeticModel = 'mlp') {
+export function compressText(
+  input: Bytes,
+  predict: Predict,
+  model: ArithmeticModel = 'mlp',
+  steps?: CodingStep[],
+) {
   if (input.length > MAX_MESSAGE) throw new Error('Message too long')
   const data: number[] = []
   let bits = 0,
@@ -61,7 +83,18 @@ export function compressText(input: Bytes, predict: Predict, model: ArithmeticMo
     const p = (cdf[b + 1] - cdf[b]) / cdf[256]
     probabilities.push(p)
     ideal -= Math.log2(p)
+    const { low, high } = interval
     interval.update(cdf, b, shift)
+    steps?.push({
+      low,
+      high,
+      narrowLow: interval.narrowLow,
+      narrowHigh: interval.narrowHigh,
+      nextLow: interval.low,
+      nextHigh: interval.high,
+      written: bits,
+      deferred,
+    })
   }
   deferred++
   emit(interval.low < QUARTER ? 0 : 1)

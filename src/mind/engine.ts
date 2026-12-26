@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Bytes } from '../codec/pixels.ts'
 import { MODEL_BYTES } from '../codec/predictor.ts'
 import { checked } from '../wings/files.ts'
@@ -23,13 +23,23 @@ async function weights(kind: keyof Request) {
   const [model, network] = await Promise.all([mtf, mlp])
   return { model, mlp: network }
 }
-type Job<T> = { done: number; output?: T; error?: string }
+type Job<T> = { input?: Request[keyof Request]; done: number; output?: T; error?: string }
 
 /** A replaced request can never label stale results with the new settings.
  * Terminate in-flight work on navigation, failure, or another slider change. */
 export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
   const [attempt, bump] = useState(0)
   const [job, set] = useState<Job<Response[K]>>({ done: 0 })
+  // A completed worker has no input of its own. Reuse it within this room so
+  // submitting a message needs no script fetch, even if connectivity disappears.
+  const idle = useRef<Worker | undefined>(undefined)
+  useLayoutEffect(
+    () => () => {
+      idle.current?.terminate()
+      idle.current = undefined
+    },
+    [],
+  )
   useLayoutEffect(() => {
     let worker: Worker | undefined,
       active = true
@@ -39,6 +49,7 @@ export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
       if (active)
         set({
           done: 0,
+          input,
           error:
             'Local inference failed. Check the model files and worker support on HTTPS or localhost.',
         })
@@ -48,14 +59,21 @@ export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
         void weights(kind)
           .then((files) => {
             if (!active) return
-            worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+            worker =
+              idle.current ??
+              new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+            idle.current = undefined
             worker.onmessage = ({ data }: MessageEvent<Reply<Response[K]>>) => {
-              if (!active) return
+              if (!active || !worker) return
               if ('failed' in data) fail()
-              else if ('done' in data) set({ done: data.done })
+              else if ('done' in data) set({ input, done: data.done })
               else {
-                worker?.terminate()
-                set({ done: 0, output: data.output })
+                worker.onmessage = null
+                worker.onerror = null
+                worker.onmessageerror = null
+                idle.current = worker
+                worker = undefined
+                set({ input, done: 0, output: data.output })
               }
             }
             worker.onerror = (e) => {
@@ -75,5 +93,5 @@ export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
       worker?.terminate()
     }
   }, [kind, input, attempt])
-  return { ...job, retry: () => bump((n) => n + 1) }
+  return { ...(job.input === input ? job : { done: 0 }), retry: () => bump((n) => n + 1) }
 }

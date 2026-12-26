@@ -110,9 +110,11 @@ export function stats(values: number[]) {
 }
 
 export type Trial = Sample & { entropy: number; packets: Record<Coder, Coded> }
-export function experiment(plan: Plan, models: Models, progress?: (done: number) => void) {
+export type Study = { plan: Plan; trials: Trial[]; order?: number[] }
+type Progress = (done: number) => void
+function run(plan: Plan, rows: Sample[], models: Models, progress?: Progress): Study {
   const trials: Trial[] = []
-  for (const sample of samples(plan)) {
+  for (const sample of rows) {
     const packets = {} as Record<Coder, Coded>
     for (const method of CODERS) packets[method] = code(sample.input, models, method)
     trials.push({ ...sample, entropy: empirical(sample.input), packets })
@@ -120,4 +122,51 @@ export function experiment(plan: Plan, models: Models, progress?: (done: number)
   }
   return { plan, trials }
 }
-export type Study = ReturnType<typeof experiment>
+export function experiment(plan: Plan, models: Models, progress?: Progress) {
+  return run(plan, samples(plan), models, progress)
+}
+
+export const CHANCES = [0, 25, 50, 75, 100] as const
+/** Keep each sentence, replacement value and selection threshold fixed across
+ * the five trials for a seed. Only the cut through those thresholds moves. */
+export function noiseSeries(length: Size, models: Models, progress?: Progress) {
+  return CHANCES.map((noise, i) =>
+    experiment({ pattern: 'mixed', length, noise }, models, (n) =>
+      progress?.(i * SEEDS.length + n),
+    ),
+  )
+}
+
+// A paired control. The same deterministic order is used for all rows of a
+// given length. No new messages or replacement bytes are drawn.
+export const PERMUTATION_SEED = 2026
+export function orderFor(length: Size) {
+  const draw = prng(PERMUTATION_SEED)
+  const order = Array.from({ length }, (_, i) => i)
+  for (let i = length - 1; i > 0; i--) {
+    const j = Math.floor(((i + 1) * draw()) / 4294967296)
+    const tmp = order[i]
+    order[i] = order[j]
+    order[j] = tmp
+  }
+  return order
+}
+export type Control = { plan: Plan; rows: Sample[] }
+export function permute({ plan, rows }: Control, models: Models, progress?: Progress): Study {
+  validate(plan)
+  if (
+    rows.length !== SEEDS.length ||
+    rows.some(
+      (r, i) =>
+        r.input.length !== plan.length || r.seed !== (plan.pattern === 'fresh' ? null : SEEDS[i]),
+    )
+  )
+    throw new Error('Missing paired input')
+  const order = orderFor(plan.length)
+  const shuffled = rows.map(({ input, seed, replaced }) => ({
+    input: Uint8Array.from(order, (k) => input[k]),
+    seed,
+    replaced,
+  }))
+  return { ...run(plan, shuffled, models, progress), order }
+}

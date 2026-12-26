@@ -1,17 +1,29 @@
 /** Ephemeral inference worker. It never fetches, stores or logs a visitor's message. */
 import type { Bytes } from '../codec/pixels.ts'
 import { CODERS, type Coded, code, follow, type Thought } from './coding.ts'
-import { experiment, type Plan, type Study } from './limits.ts'
+import {
+  type Control,
+  experiment,
+  noiseSeries,
+  type Plan,
+  permute,
+  type Size,
+  type Study,
+} from './limits.ts'
 import { readTransformer } from './transformer.ts'
 
 export type Request = {
   thought: Bytes
   limits: Plan
+  shuffle: Control
+  sweep: Size
   text: Bytes
 }
 export type Response = {
   thought: Thought
   limits: Study
+  shuffle: Study
+  sweep: Study[]
   text: Coded[]
 }
 export type Query = { [K in keyof Request]: { kind: K; input: Request[K] } }[keyof Request]
@@ -27,8 +39,14 @@ self.onmessage = ({ data }: MessageEvent<Message>) => {
     }
     if (!data.mlp) throw new Error('Missing shared predictor')
     const models = { weights, mlp: data.mlp }
-    if (data.kind === 'limits') {
-      const output = experiment(data.input, models, (done) => self.postMessage({ done }))
+    const next = (done: number) => self.postMessage({ done })
+    if (data.kind === 'sweep') {
+      self.postMessage({ output: noiseSeries(data.input, models, next) })
+    } else if (data.kind === 'limits' || data.kind === 'shuffle') {
+      const output =
+        data.kind === 'limits'
+          ? experiment(data.input, models, next)
+          : permute(data.input, models, next)
       self.postMessage({ output })
     } else {
       const input = data.input

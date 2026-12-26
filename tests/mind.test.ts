@@ -6,7 +6,20 @@ import { gunzipSync } from 'node:zlib'
 import summary from '../public/mind/transformer.json' with { type: 'json' }
 import { expandText } from '../src/codec/arithmetic.ts'
 import { boundedText, code, distribution, follow, PHRASES } from '../src/mind/coding.ts'
-import { empirical, experiment, fixture, SEEDS, samples, stats } from '../src/mind/limits.ts'
+import { CORPUS_HASH, MLP_HASH, PARAMS, TRANSFORMER_HASH } from '../src/mind/identity.ts'
+import { editByte, intervention } from '../src/mind/intervene.ts'
+import {
+  empirical,
+  experiment,
+  fixture,
+  LENGTHS,
+  noiseSeries,
+  orderFor,
+  permute,
+  SEEDS,
+  samples,
+  stats,
+} from '../src/mind/limits.ts'
 import { projectStates } from '../src/mind/projection.ts'
 import {
   attentionRow,
@@ -15,6 +28,7 @@ import {
   type Trace,
   transformer,
 } from '../src/mind/transformer.ts'
+import { unpack } from '../tools/unpack.ts'
 import examples from './fixtures/mind.json' with { type: 'json' }
 
 const blob = readFileSync('public/mind/transformer.bin')
@@ -43,6 +57,10 @@ function traceHash(rows: Trace[]) {
 
 test('open transformer, corpus identity, malformed headers and all held-out phrases', () => {
   assert.equal(digest(blob), summary.sha256)
+  assert.equal(digest(blob), TRANSFORMER_HASH)
+  assert.equal(digest(models.mlp), MLP_HASH)
+  assert.equal(summary.parameters, PARAMS)
+  assert.equal(summary.corpusSha256, CORPUS_HASH)
   assert.equal(summary.bytes, blob.length)
   assert.equal(digest(corpus), summary.corpusSha256)
   assert.equal(summary.parameters, 32 * (257 + 48) + 3 * (4 * 32 * 32 + 2 * 32 * 64) + 256 * 32)
@@ -58,6 +76,73 @@ test('open transformer, corpus identity, malformed headers and all held-out phra
   assert.throws(() => early(new Uint8Array(3), 1))
   assert.equal(boundedText('a🦋z', 4), 'a')
   assert.equal(boundedText('a🦋z', 5), 'a🦋')
+})
+
+test('every inclusive interval uses exactly the observed integer mass and contiguous bit offsets', () => {
+  for (const phrase of [...PHRASES, 'a', '🦋'.repeat(22)]) {
+    const { trace, intervals, data, packet } = follow(Buffer.from(phrase), weights)
+    assert.equal(intervals.length, data.length)
+    let [lo, hi, written, pending] = [0, 2 ** 32 - 1, 0, 0]
+    for (const [i, range] of intervals.entries()) {
+      const { cdf } = trace[i]
+      assert.equal(range.low, lo)
+      assert.equal(range.high, hi)
+      // Independent integer arithmetic, including the full 2^32 initial range.
+      const boundary = (b: number) =>
+        lo + Number((BigInt(hi - lo + 1) * BigInt(cdf[b])) / BigInt(cdf[256]))
+      assert.equal(range.narrowLow, boundary(data[i]))
+      assert.equal(range.narrowHigh, boundary(data[i] + 1) - 1)
+      assert.ok(range.narrowLow <= range.narrowHigh)
+      assert.ok(range.nextLow < 2 ** 31 && range.nextHigh >= 2 ** 31)
+      assert.ok(range.nextLow < 2 ** 30 || range.nextHigh >= 3 * 2 ** 30)
+      const shifts = range.written - written + range.deferred - pending
+      assert.equal(
+        range.nextHigh - range.nextLow + 1,
+        (range.narrowHigh - range.narrowLow + 1) * 2 ** shifts,
+      )
+      assert.ok(range.written >= written && range.written <= packet.bits)
+      lo = range.nextLow
+      hi = range.nextHigh
+      written = range.written
+      pending = range.deferred
+    }
+    assert.equal(packet.bits - written, pending + 2)
+    const bits = Array.from(packet.wire.slice(8), (b) => b.toString(2).padStart(8, '0')).join('')
+    const finish = lo < 2 ** 30 ? '0' : '1'
+    assert.equal(
+      bits.slice(written, packet.bits),
+      finish + (finish === '0' ? '1' : '0').repeat(pending + 1),
+    )
+    assert.ok(/^0*$/.test(bits.slice(packet.bits)))
+  }
+})
+
+test('paired shuffles preserve every histogram, including locally drawn samples', () => {
+  for (const length of LENGTHS) {
+    const order = orderFor(length)
+    assert.deepEqual(orderFor(length), order)
+    const canonical = Array.from({ length }, (_, i) => i)
+    assert.notDeepEqual(order, canonical)
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      canonical,
+    )
+  }
+  for (const pattern of ['grammar', 'fresh'] as const) {
+    const plan = { pattern, length: 64, noise: 50 } as const
+    const rows = samples(plan)
+    const snapshots = rows.map((row) => Buffer.from(row.input))
+    assert.throws(() => permute({ plan, rows: rows.slice(1) }, models), /paired input/)
+    const { trials, order } = permute({ plan, rows }, models)
+    assert.ok(order)
+    for (const [i, t] of trials.entries()) {
+      assert.equal(t.seed, rows[i].seed)
+      assert.deepEqual(snapshots[i], Buffer.from(rows[i].input))
+      assert.deepEqual(Buffer.from(t.input), Buffer.from(order.map((j) => snapshots[i][j])))
+      assert.deepEqual(t.input.slice().sort(), rows[i].input.slice().sort())
+      assert.equal(t.entropy, empirical(rows[i].input))
+    }
+  }
 })
 
 test('TypeScript matches independent Python hidden states, attention, logits, integer frequencies and lossless packets', () => {
@@ -104,6 +189,35 @@ test('each trace is causal, masks future keys and uses a fresh context at positi
     follow(held, weights).trace.slice(0, 26),
     follow(altered, weights).trace.slice(0, 26),
   )
+})
+
+test('one-byte edits preserve boundaries, affect the next distribution and disappear on reset', () => {
+  const original = Buffer.from(PHRASES[0])
+  const first = follow(original, weights)
+  const edit = editByte(original, 24, 113)
+  const second = follow(edit, weights)
+  assert.equal(original.toString(), PHRASES[0])
+  const observed = intervention(first, second, 25, 24, 2, 0)
+  assert.equal(observed.visible, true)
+  assert.ok(observed.distance > 0 && observed.distance < 1)
+  assert.ok(
+    Math.abs(observed.deltaBits - (-Math.log2(observed.after) + Math.log2(observed.before))) <
+      1e-12,
+  )
+  assert.equal(observed.attentionBefore, attentionRow(first.trace[25], 1, 0)[25])
+  assert.equal(observed.attentionAfter, attentionRow(second.trace[25], 1, 0)[25])
+  assert.deepEqual(first.trace.slice(0, 25), second.trace.slice(0, 25))
+  assert.throws(() => editByte(Buffer.from('🦋'), 1, 65))
+  assert.throws(() => editByte(original, 24, 32))
+  assert.throws(() => intervention(first, second, 24, 24, 0, 0))
+  const reset = follow(Buffer.from(PHRASES[3]), weights)
+  const prior = follow(editByte(reset.data, 47, 46), weights)
+  const unchanged = intervention(reset, prior, 48, 47, 1, 0)
+  assert.equal(unchanged.visible, false)
+  assert.equal(unchanged.attentionBefore, null)
+  assert.equal(unchanged.distance, 0)
+  assert.deepEqual(reset.trace.slice(48), prior.trace.slice(48))
+  assert.notDeepEqual(reset.packet.wire, prior.packet.wire)
 })
 
 test('PCA axes are orthonormal, centered and explain the stated share of variance', () => {
@@ -162,6 +276,57 @@ test('lossless trials actually decode in every condition and count all overhead'
           coder === 'gzip' ? gunzipSync(wire) : expandText(wire, distribution(models, coder), coder)
         assert.deepEqual(Buffer.from(decoded), Buffer.from(trial.input))
       }
+    }
+  }
+})
+
+test('the five-level experiment keeps all earlier replacements and reports complete progress', () => {
+  const steps: number[] = []
+  const runs = noiseSeries(64, models, (n) => steps.push(n))
+  assert.deepEqual(
+    steps,
+    Array.from({ length: 40 }, (_, i) => i + 1),
+  )
+  assert.deepEqual(
+    runs.map((r) => r.plan.noise),
+    [0, 25, 50, 75, 100],
+  )
+  for (const [i, seed] of SEEDS.entries()) {
+    let prior = 0
+    const bare = runs[0].trials[i]
+    for (const run of runs) {
+      const sample = run.trials[i]
+      assert.equal(sample.seed, seed)
+      assert.ok(sample.replaced >= prior)
+      prior = sample.replaced
+      for (let j = 0; j < 64; j++)
+        if (sample.input[j] !== bare.input[j])
+          assert.equal(sample.input[j], runs[4].trials[i].input[j])
+    }
+    assert.equal(prior, 64)
+  }
+})
+
+test('all byte coders export independently decodable downloads and reject invalid envelopes', () => {
+  const data = Uint8Array.from({ length: 512 }, (_, i) => i % 256)
+  for (const [coder, ext] of [
+    ['gzip', 'txt.gz'],
+    ['context', 'mkt'],
+    ['mlp', 'mla'],
+    ['transformer', 'mtr'],
+  ] as const) {
+    const packet = code(data, models, coder)
+    const filename = `example.${ext}`
+    assert.deepEqual(Buffer.from(unpack(filename, packet.wire)), Buffer.from(data))
+    assert.throws(() => unpack(filename, packet.wire.subarray(0, packet.wire.length - 4)))
+    const corrupt = packet.wire.slice()
+    corrupt[0] ^= 1
+    assert.throws(() => unpack(filename, corrupt))
+    if (coder !== 'gzip') {
+      assert.throws(() => unpack(filename, Uint8Array.from([...packet.wire, 0])))
+      const invalid = packet.wire.slice()
+      new DataView(invalid.buffer).setUint32(4, 513)
+      assert.throws(() => unpack(filename, invalid))
     }
   }
 })
