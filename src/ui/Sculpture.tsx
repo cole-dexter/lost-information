@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks'
 import { fractionBytes, type Raster } from '../codec/pixels.ts'
 import { createFlat } from '../scene/flat.ts'
 import { makePlate, type Sculpture as Scene, type SceneState } from '../scene/plate.ts'
@@ -23,6 +23,7 @@ export function Sculpture({
   packed = false,
   payload,
 }: Props) {
+  const description = useId()
   const wrap = useRef<HTMLDivElement>(null)
   const view = useRef<Scene | undefined>(undefined)
   const [engine, setEngine] = useState<'flat' | 'webgl' | 'loading'>('loading')
@@ -92,6 +93,16 @@ export function Sculpture({
       class={`sculpture ${hero ? 'hero-sculpture' : ''} ${packed ? 'packed' : ''}`}
       data-render={engine}
     >
+      <span class="sr-only" id={description}>
+        {hero
+          ? 'A luminous blue butterfly hangs in darkness. Its right wing scatters into individual pixels.'
+          : packed
+            ? 'The photograph has folded into a sphere of pixels. Smaller packets produce smaller cores.'
+            : butterfly
+              ? 'A blue butterfly floats above a pool of light.'
+              : 'Your photograph floats above a pool of light.'}{' '}
+        Drag or use the arrow keys to rotate. Home returns to the starting angle.
+      </span>
       <div class="glow" aria-hidden="true" />
       <div class="pool" aria-hidden="true">
         <span />
@@ -104,6 +115,7 @@ export function Sculpture({
         role="slider"
         tabIndex={0}
         aria-label="Rotate sculpture"
+        aria-describedby={description}
         aria-valuemin={-100}
         aria-valuemax={100}
         aria-valuenow={Math.round(angle.yaw * 100)}

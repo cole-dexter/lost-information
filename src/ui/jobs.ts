@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { JpegSetting } from '../codec/jpeg.ts'
 import type { Raster, Result } from '../codec/pixels.ts'
 import type { Reply } from '../codec/worker.ts'
@@ -7,7 +7,7 @@ type Job<T> = { value?: T; error?: string; pending: boolean }
 export const idle = { pending: false }
 export function useJob<T>(task: (() => Promise<T>) | undefined, retry = 0) {
   const [job, setJob] = useState<Job<T>>(idle)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!task) {
       setJob(idle)
       return
@@ -41,19 +41,20 @@ export function useCodec(
   setting: JpegSetting,
   retry: number,
 ): Job<Result> {
-  const [job, setJob] = useState<Job<Result>>({ pending: !!mode })
+  const [job, setJob] = useState<Job<Result> & { source?: Raster }>({ pending: !!mode })
   const worker = useRef<Worker | null>(null)
   const seq = useRef(0)
   const quality = 'quality' in setting ? setting.quality : undefined
   const target = 'target' in setting ? setting.target : undefined
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mode) {
       setJob(idle)
       return
     }
     const failure = () =>
       setJob({
+        source,
         pending: false,
         error: 'The local codec could not start. Other exhibits are still available.',
       })
@@ -64,8 +65,8 @@ export function useCodec(
         if (data.id !== seq.current) return
         setJob(
           'result' in data
-            ? { value: data.result, pending: false }
-            : { error: data.error, pending: false },
+            ? { source, value: data.result, pending: false }
+            : { source, error: data.error, pending: false },
         )
       }
       active.onerror = (e) => {
@@ -73,7 +74,7 @@ export function useCodec(
         failure()
       }
       active.postMessage({ mode: 'source', source })
-      setJob({ pending: true })
+      setJob({ source, pending: true })
       return () => {
         seq.current++
         active.terminate()
@@ -85,10 +86,14 @@ export function useCodec(
     }
   }, [source, mode, retry])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!worker.current || !mode) return
     const id = ++seq.current
-    setJob((prior) => ({ value: prior.value, pending: true }))
+    setJob((prior) => ({
+      source,
+      value: prior.source === source ? prior.value : undefined,
+      pending: true,
+    }))
     const timer = setTimeout(
       () => {
         worker.current?.postMessage({
@@ -104,5 +109,7 @@ export function useCodec(
       seq.current++
     }
   }, [source, mode, quality, target, retry])
-  return job
+  // A new file can arrive while a difference view still has the previous dimensions.
+  if (!mode) return idle
+  return job.source === source ? job : { pending: true }
 }

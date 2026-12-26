@@ -62,7 +62,7 @@ export const surfaceFragment =
 export const particleVertex =
   common +
   `
-  uniform float uScale;
+  uniform float uScale, uPointGain;
   attribute vec3 seed;
   attribute vec3 sampleColor;
   varying vec4 vColour;
@@ -76,6 +76,12 @@ export const particleVertex =
     float time=uTime;
     float edge=erosion(p);
     float torn=smoothstep(.0,.76,edge+.17*b-.12);
+    float visibility=max(smoothstep(.035,.26,uPacked),torn);
+    if(visibility<.001){
+      gl_Position=vec4(2.,2.,2.,1.);
+      gl_PointSize=1.;
+      return;
+    }
     float distant=step(.935,a);
     float loss=smoothstep(.16*a,.69+.30*a,uPacked);
     vec3 home=form(p);
@@ -96,12 +102,11 @@ export const particleVertex =
     pos+=swing*vec3(.26*sin(phi*4.+b),.33*cos(phi*2.+b),c-.2);
     vec4 viewPos=modelViewMatrix*vec4(pos,1.);
     gl_Position=projectionMatrix*viewPos;
-    float visibility=max(smoothstep(.035,.26,uPacked),torn);
     float hot=step(.88,c);
     float size=mix(.005,.015,b*b)+.022*pow(c,15.)+.027*distant*pow(b,4.);
     size*=mix(1.,.58,loss);
     size+=.003*sin(time*.65+42.*a);
-    gl_PointSize=clamp(size*uScale/(-viewPos.z),1.,21.);
+    gl_PointSize=clamp(size*uScale*uPointGain/(-viewPos.z),1.,21.);
     vec3 colour=illuminate(sampleColor,p);
     vec3 ice=mix(vec3(.09,.47,.86),vec3(.63,.96,1.),a);
     colour=mix(colour,ice,.18+.49*hot+.2*loss);

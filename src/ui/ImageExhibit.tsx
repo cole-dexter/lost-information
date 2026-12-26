@@ -1,10 +1,9 @@
-import { useMemo, useRef, useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { importPhoto } from '../codec/import.ts'
-import { measure, type Raster, raster } from '../codec/pixels.ts'
-import { loadCollection, loadReconstruction, readImage } from '../collection.ts'
+import type { Raster } from '../codec/pixels.ts'
 import { Alert, bytes, chapters, fmt, Icon, num, pct, type SymbolName } from './common.tsx'
-import { Inspect } from './Inspect.tsx'
-import { useCodec, useJob } from './jobs.ts'
+import { type Peer, useComparison } from './comparison.ts'
+import { Inspect, Photo, useLens } from './Inspect.tsx'
 import { fidelity, type ImageMode, RecordModal } from './Record.tsx'
 import { Sculpture } from './Sculpture.tsx'
 import { TourNav } from './Shell.tsx'
@@ -27,7 +26,6 @@ const views = [
   ['difference', 'Difference', 'sliders'],
 ] as const
 type View = (typeof views)[number][0]
-type Peer = 'reference' | 'jpeg' | 'condition' | number
 export type LocalPhoto = { image: Raster; size: number }
 type Props = {
   mode: ImageMode
@@ -37,22 +35,6 @@ type Props = {
   motion: boolean
 }
 const viewNames = ['Source', 'Packed', 'Decoded']
-
-function nearest(small: Raster) {
-  const w = small.width * 4,
-    h = small.height * 4
-  const rgb = new Uint8Array(w * h * 3)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (Math.floor(y / 4) * small.width + Math.floor(x / 4)) * 3
-      const j = 3 * (y * w + x)
-      rgb[j] = small.rgb[i]
-      rgb[j + 1] = small.rgb[i + 1]
-      rgb[j + 2] = small.rgb[i + 2]
-    }
-  }
-  return raster(w, h, rgb)
-}
 
 function StageButton({
   id,
@@ -88,7 +70,7 @@ function ImportButton({
     setBusy(true)
     try {
       const image = await importPhoto(file)
-      onLocal({ image, size: file.size })
+      if (input.current) onLocal({ image, size: file.size })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read the photo.')
     } finally {
@@ -135,6 +117,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
   const chapter = chapters[number]
   const [view, setView] = useState<View>(mode === 'lossless' ? 'sculpture' : 'compare')
   const [phase, setPhase] = useState(mode === 'lossless' ? 0 : 2)
+  const lens = useLens(generative)
   const [paired, setPaired] = useState(generative)
   const [record, setRecord] = useState(false)
   const [quality, setQuality] = useState(8)
@@ -143,74 +126,24 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
   const [index, setIndex] = useState(generative ? 0 : 1)
   const [peer, setPeer] = useState<Peer>('reference')
   const [retry, bump] = useState(0)
-  const collection = useJob(neural ? loadCollection : undefined, retry)
-  const data = collection.value
-  const level = data?.learned.levels[index]
-  const sample = data?.diffusion.samples[index]
-  const codec = useCodec(
-    source,
-    mode === 'lossless' ? 'gzip' : mode === 'lossy' || peer === 'jpeg' ? 'jpeg' : undefined,
-    mode === 'learned'
-      ? { target: level?.wire.bytes ?? target }
-      : useTarget
-        ? { target }
-        : { quality },
-    retry,
-  )
-  const selected = useJob(
-    useMemo(
-      () => (data && neural ? () => loadReconstruction(data, source, mode, index) : undefined),
-      [mode, source, neural, index, data],
-    ),
-    retry,
-  )
-  const alternate = useJob(
-    useMemo(() => {
-      if (!data) return
-      if (typeof peer === 'number')
-        return async () => (await loadReconstruction(data, source, 'generative', peer)).decoded
-      if (peer === 'condition')
-        return async () => nearest(await readImage(data.diffusion.condition, 192, 144))
-      return undefined
-    }, [data, peer, source]),
-    retry,
-  )
-  const job = neural ? selected : codec
-  const value = job.value
-  const error = collection.error ?? job.error
-  const sideError = alternate.error ?? (peer === 'jpeg' ? codec.error : undefined)
-  const left =
-    peer === 'reference' ? source : peer === 'jpeg' ? codec.value?.decoded : alternate.value
-  const leftLabel =
-    peer === 'reference'
-      ? 'Source'
-      : peer === 'jpeg'
-        ? `JPEG · Q${codec.value?.quality ?? '…'}`
-        : peer === 'condition'
-          ? 'Thumbnail · nearest'
-          : `Seed ${data?.diffusion.samples[peer].seed}`
-  const rightLabel =
-    mode === 'lossless'
-      ? 'Decoded'
-      : mode === 'lossy'
-        ? `JPEG · Q${value?.quality}`
-        : mode === 'learned'
-          ? `Learned · ${level?.quality}`
-          : `Seed ${sample?.seed}`
-  const peerMetrics = useMemo(
-    () => (value && left && left !== source ? measure(left, value.decoded) : undefined),
-    [value, left, source],
-  )
-  const busy =
-    job.pending || collection.pending || alternate.pending || (peer === 'jpeg' && codec.pending)
-  const total = value?.wire.length
-  const pending = error
-    ? 'Unavailable'
-    : mode === 'lossy'
-      ? 'Encoding JPEG…'
-      : neural
-        ? 'Checking model output…'
-        : 'Checking every pixel…'
+  const {
+    data,
+    condition,
+    shownLevel,
+    alternatePacket,
+    alternateLabel,
+    peerMetrics,
+    peerBytes,
+    left,
+    leftLabel,
+    rightLabel,
+    value,
+    total,
+    busy,
+    pending,
+    error,
+    sideError,
+  } = useComparison({ mode, source, quality, target, useTarget, index, peer, retry })
 
   function chooseLevel(next: number) {
     if (next === peer) setPeer(index)
@@ -221,7 +154,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
     setView(next)
     if (next === 'sculpture' && peer !== 'reference') setPeer('reference')
   }
-  const current = phase === 0 || !value ? source : value.decoded
+  const current = phase === 2 && value ? value.decoded : source
 
   return (
     <main id="main" class="station image-station">
@@ -314,14 +247,17 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
                   onChange={(e) => {
                     const next = e.currentTarget.value
                     setPeer(
-                      next === 'reference' || next === 'jpeg' || next === 'condition'
+                      next === 'reference' ||
+                        next === 'jpeg' ||
+                        next === 'learned' ||
+                        next === 'condition'
                         ? next
                         : Number(next),
                     )
                   }}
                 >
                   <option value="reference">Source photograph</option>
-                  {generative ? (
+                  {generative && (
                     <>
                       <option value="condition">Thumbnail · 4×</option>
                       {data.diffusion.samples.map((s, i) =>
@@ -331,10 +267,10 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
                           </option>
                         ),
                       )}
+                      <option value="learned">Learned · 7</option>
                     </>
-                  ) : (
-                    <option value="jpeg">JPEG near this size</option>
                   )}
+                  <option value="jpeg">JPEG near this size</option>
                 </select>
               </label>
             )}
@@ -382,9 +318,11 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
             <p class="caption">
               {phase === 0
                 ? 'Art view of the saved reference. Select Packed to collapse it.'
-                : phase === 1
-                  ? `Core scaled by the ${total ? bytes(total) : 'measured'} packet. Select ${generative ? 'Generated' : 'Decoded'} to expand.`
-                  : 'Art view of the output. Compare shows the actual pixels.'}
+                : busy
+                  ? pending
+                  : phase === 1
+                    ? `Core scaled by the ${total ? bytes(total) : 'measured'} packet. Select ${generative ? 'Generated' : 'Decoded'} to expand.`
+                    : 'Art view of the output. Compare shows the actual pixels.'}
             </p>
           </div>
         ) : left && value ? (
@@ -394,6 +332,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
             leftLabel={leftLabel}
             rightLabel={rightLabel}
             differenceMode={view === 'difference'}
+            lens={lens}
             paired={paired}
             setPaired={setPaired}
           />
@@ -432,6 +371,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
               </p>
             ) : (
               <p class="fidelity">
+                {peer !== 'reference' && <span>vs source</span>}
                 <span>
                   MAE <b>{value.metrics.mae.toFixed(2)}</b>
                 </span>
@@ -440,23 +380,38 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
                 </span>
               </p>
             )}
-            {mode === 'learned' && level && (
+            {mode === 'learned' && shownLevel && (
               <p class="hint">
-                Shared decoder tensors · {bytes(level.decoderTensorBytes)}
+                Shared decoder tensors · {bytes(shownLevel.decoderTensorBytes)}
                 <br />
-                {peer === 'jpeg' && codec.value
-                  ? `JPEG achieved ${bytes(codec.value.wire.length)} · MAE ${codec.value.metrics.mae.toFixed(2)}`
-                  : 'The packet includes a 9-byte header.'}
+                The packet includes a 9-byte header.
               </p>
             )}
-            {generative && data && (
-              <p class="hint">
-                192 × 144 PNG + 4-byte seed. Shared weights · {bytes(data.diffusion.weightsBytes)}.
-                This is conditional generation, not an end-to-end codec.
-              </p>
+            {generative && data && condition.value && (
+              <div class="condition">
+                <Photo
+                  frame={condition.value}
+                  label="Retained thumbnail, the same input for all three seeds"
+                />
+                <p class="hint">
+                  Each draw uses this 192 × 144 PNG and a 4-byte seed. Shared weights ·{' '}
+                  {bytes(data.diffusion.weightsBytes)}.
+                  <br />
+                  Conditional generation only.
+                </p>
+              </div>
             )}
-            {peerMetrics && (
+            {peerMetrics && !busy && (
               <p class="peer">
+                {alternatePacket && (
+                  <>
+                    <span>
+                      {alternateLabel} {bytes(alternatePacket.wire.length)} · MAE{' '}
+                      {alternatePacket.metrics.mae.toFixed(2)} vs source
+                    </span>
+                    <br />
+                  </>
+                )}
                 {leftLabel} vs {rightLabel} · {fmt(peerMetrics.changed)} pixels differ.
               </p>
             )}
@@ -496,6 +451,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
           collection={data}
           left={left}
           leftLabel={leftLabel}
+          peerBytes={peerBytes}
           rightLabel={rightLabel}
           localSize={imported?.size}
           target={useTarget ? target : undefined}

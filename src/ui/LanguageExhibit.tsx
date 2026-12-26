@@ -43,6 +43,9 @@ function StreamNotes({
         modelFormat: model.format,
         modelSha256: model.sha256,
         modelBytes: model.bytes,
+        predictor: model,
+        gzip: { library: 'fflate 0.8.4', level: 6, mtime: 0 },
+        tokenizer: 'One token per UTF-8 byte',
         preset,
         seed: preset === 'Noise' ? NOISE_SEED : undefined,
         utf8Bytes: input.length,
@@ -106,6 +109,9 @@ function StreamNotes({
           The model alone cannot be counted on to return its training books word for word.
         </p>
       </section>
+      {preset === 'Your text' && (
+        <p>Each download contains your message or enough information to read it.</p>
+      )}
       <div class="download-row">
         <button type="button" class="text-action" onClick={() => save(wire, 'message.mla')}>
           <Icon id="save" />

@@ -46,8 +46,8 @@ export function Notes({ close }: { close: () => void }) {
         <p>
           Drag or use the arrow keys to rotate the sculpture. Home resets its angle. Source, Packed
           and Decoded show stages of a transfer. The core grows with the packet’s share of raw
-          bytes. Its radius uses a cube root and a small visibility offset. Particles are an
-          illustration, never a count of bits.
+          bytes, capped at the raw size. Its radius uses a cube root and a small visibility offset.
+          Particles are an illustration, never a count of bits.
         </p>
         <p>
           Compare uses the full photograph. Move the divider to an edge for one image, or choose
@@ -74,7 +74,8 @@ export function Notes({ close }: { close: () => void }) {
         <p>
           JPEG describes blocks with spatial frequencies. Coarse rounding discards distinctions,
           often in fine textures. Watch the leaf break into blocks at low settings. The quality
-          scale controls an encoder, not a fraction of the original information.
+          scale controls the encoder. Its values cannot tell us the fraction of information
+          preserved.
         </p>
       </section>
       <section class="note">
@@ -96,7 +97,9 @@ export function Notes({ close }: { close: () => void }) {
           HiFiC combines a learned codec with adversarial training to favor perceptual quality. This
           exhibit uses a different experiment. A CompVis diffusion model sees only the same 192 ×
           144 thumbnail and a random starting state controlled by a seed. It produces a 768 × 576
-          candidate without seeing the high-resolution reference.
+          candidate without seeing the high-resolution reference. This is conditional
+          super-resolution. We use a PNG thumbnail as input and have no learned encoder for this
+          experiment.
         </p>
         <p>
           Switch the comparison to another seed. If the pattern of white spots changes, the

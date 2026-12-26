@@ -1,4 +1,4 @@
-import { random, type SceneState, type Sculpture, scaleOf } from './plate.ts'
+import { coreRadius, random, type SceneState, type Sculpture, scaleOf } from './plate.ts'
 
 /** Static, seeded Canvas 2D rendering when WebGL is disabled or a context is lost. */
 export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Sculpture {
@@ -34,7 +34,7 @@ export function createFlat(canvas: HTMLCanvasElement, initial: SceneState): Scul
         ctx.globalCompositeOperation = 'source-over'
       }
     }
-    const radius = (0.075 + 0.62 * Math.cbrt(ratio)) * unit
+    const radius = coreRadius(ratio) * unit
     for (let i = 0; i < 21000; i++) {
       const a = rng(),
         b = rng()

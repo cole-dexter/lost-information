@@ -233,6 +233,10 @@
   color: #bef0dd;
   gap: 7px;
 }
+.fidelity {
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
 .fidelity b {
   margin-left: 3px;
 }
@@ -761,4 +765,31 @@
   .image-station:has(.raw-label) .tour-nav {
     align-items: flex-start;
   }
+}
+
+.condition {
+  margin-top: 11px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.condition canvas {
+  width: clamp(72px, 6.8vw, 112px);
+  height: auto;
+  border-radius: 4px;
+}
+.condition .hint {
+  margin: 0;
+}
+.visual:has(.pair:not(.detail)) {
+  max-height: calc(18vw + 204px);
+}
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .visual:has(.pair:not(.detail)) {
+    max-height: calc(min(89vw, 660px) * 0.375 + 168px);
+  }
+}
+
+.note p + h3 {
+  margin-top: 22px;
 }

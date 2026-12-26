@@ -34,5 +34,10 @@ self.addEventListener('fetch', (event) => {
     !allowed.has(url.pathname)
   )
     return
-  event.respondWith(caches.match(request, { cacheName }).then((hit) => hit ?? fetch(request)))
+  // Module and font fetches may carry a different Origin header than the
+  // installation request. Every item on this same-origin allowlist is a single
+  // public static file with no user-specific variation.
+  event.respondWith(
+    caches.match(request, { cacheName, ignoreVary: true }).then((hit) => hit ?? fetch(request)),
+  )
 })

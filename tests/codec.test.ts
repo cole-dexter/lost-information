@@ -15,7 +15,25 @@ import {
   readMif,
   rgba,
 } from '../src/codec/pixels.ts'
-import { random } from '../src/scene/plate.ts'
+import { coreRadius, random } from '../src/scene/plate.ts'
+import { adaptiveQuality } from '../src/scene/quality.ts'
+
+test('scene budget responds to sustained load, keeps a full paused view and can recover', () => {
+  const quality = adaptiveQuality()
+  const full = quality.current(true)
+  quality.observe(130)
+  for (let i = 0; i < 8; i++) quality.observe(33)
+  assert.equal(quality.current(true), full)
+  for (let i = 0; i < 20; i++) quality.observe(130)
+  const low = quality.current(true)
+  assert.ok(low.points < full.points && low.points > 0)
+  assert.ok(low.pixels < full.pixels && low.pixels > 0)
+  assert.equal(quality.current(false), full)
+  for (let i = 0; i < 149; i++) quality.observe(33)
+  assert.equal(quality.current(true), low)
+  for (let i = 0; i < 350; i++) quality.observe(33)
+  assert.equal(quality.current(true), full)
+})
 
 function photo() {
   const png = PNG.sync.read(readFileSync('public/collection/reference.png'))
@@ -113,4 +131,12 @@ test('photo limits and file signatures are checked before decoding', () => {
   png.writeUInt32BE(4200, 20)
   assert.throws(() => inspectPhoto(png), /20 megapixels/)
   assert.throws(() => readMif(new Uint8Array(4), 1, 768, 576))
+})
+
+test('both rendering paths use the same bounded radius for each measured budget', () => {
+  const raw = 768 * 576 * 3
+  const sizes = [0, 6110, 18961, 51199, 1066779, raw]
+  const radii = sizes.map((n) => coreRadius(fractionBytes(n, raw)))
+  assert.ok(radii.every((r, i) => r > 0 && (i === 0 || r > radii[i - 1])))
+  assert.equal(radii.at(-1), coreRadius(fractionBytes(raw + 100, raw)))
 })

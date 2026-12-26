@@ -13,7 +13,8 @@ import {
   Vector2,
   WebGLRenderer,
 } from 'three'
-import { random, type SceneState, type Sculpture, scaleOf } from './plate.ts'
+import { coreRadius, random, type SceneState, type Sculpture, scaleOf } from './plate.ts'
+import { adaptiveQuality } from './quality.ts'
 import * as shaders from './shaders.ts'
 
 function samples(plate: HTMLCanvasElement, count: number) {
@@ -54,11 +55,6 @@ function dust(count: number) {
   return geometry
 }
 
-function coreRadius(ratio: number) {
-  // A bounded artistic size cue. A positive floor keeps small packets visible.
-  return 0.075 + 0.62 * Math.cbrt(ratio)
-}
-
 export function createScene(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
@@ -81,7 +77,7 @@ export function createScene(
   let state = initial
   let texture = new CanvasTexture(state.plate)
   const count = small ? 13800 : 28500
-  let ratio = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75)
+  const quality = adaptiveQuality()
   const uniforms = {
     uTime: { value: 0 },
     uHero: { value: Number(state.hero) },
@@ -91,6 +87,7 @@ export function createScene(
     uRadius: { value: coreRadius(state.ratio) },
     uSize: { value: new Vector2(...scaleOf(state.plate, state.butterfly)) },
     uScale: { value: 500 },
+    uPointGain: { value: 1 },
   }
   function material(vertexShader: string, fragmentShader: string) {
     const mat = new ShaderMaterial({
@@ -126,7 +123,6 @@ export function createScene(
 
   let frame = 0,
     previous = 0,
-    slow = 0,
     spent = 0
   let active = true,
     disposed = false,
@@ -141,12 +137,7 @@ export function createScene(
       return
     }
     const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 1 / 30
-    if (previous && now - previous > 55 && state.motion) slow++
-    if (slow >= 12 && ratio > 0.86) {
-      slow = 0
-      ratio = Math.max(0.85, ratio * 0.75)
-      resize()
-    }
+    if (previous && state.motion && quality.observe(now - previous)) resize()
     previous = now
     if (state.motion) spent += dt
     const lerp = (from: number, to: number, speed: number) =>
@@ -158,6 +149,7 @@ export function createScene(
     uniforms.uRadius.value = lerp(uniforms.uRadius.value, coreRadius(state.ratio), 4)
     uniforms.uHero.value = lerp(uniforms.uHero.value, Number(state.hero), 4)
     surface.visible = uniforms.uPacked.value < 0.39
+    particles.visible = state.hero || uniforms.uPacked.value > 0.001
     const wing = Number(state.butterfly)
     group.rotation.set(
       -0.16 * wing + pitch + 0.035 * Math.cos(0.59 * spent),
@@ -183,7 +175,15 @@ export function createScene(
     const extent = Math.max(3.05, (state.hero ? 4.72 : 4.22) / camera.aspect)
     camera.fov = (Math.atan(extent / 12) * 360) / Math.PI
     camera.updateProjectionMatrix()
-    const resolution = Math.min(ratio, Math.sqrt(2_400_000 / (w * h)))
+    const { pixels, points } = quality.current(state.motion)
+    const ratio = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75)
+    const max = Math.min(ratio, Math.sqrt(2_400_000 / (w * h)))
+    const resolution = Math.min(max, Math.max(0.65, max * pixels))
+    for (const cloud of [particles, field]) {
+      const available = cloud.geometry.getAttribute('position').count
+      cloud.geometry.setDrawRange(0, Math.floor(available * points))
+    }
+    uniforms.uPointGain.value = Math.min(1.4, 1 / Math.sqrt(points))
     renderer.setPixelRatio(resolution)
     renderer.setSize(w, h, false)
     uniforms.uScale.value = (6 * h * resolution) / extent
@@ -205,7 +205,8 @@ export function createScene(
   resize()
   return {
     update(next) {
-      if (next.plate !== state.plate) {
+      const changed = next.plate !== state.plate
+      if (changed) {
         texture.dispose()
         texture = new CanvasTexture(next.plate)
         uniforms.uPlate.value = texture
@@ -214,9 +215,10 @@ export function createScene(
         particles.geometry.dispose()
         particles.geometry = samples(next.plate, count)
       }
-      const relayout = next.hero !== state.hero
+      const relayout = next.hero !== state.hero || next.motion !== state.motion
+      if (relayout) previous = 0
       state = next
-      if (relayout) resize()
+      if (relayout || changed) resize()
       queue()
     },
     destroy() {

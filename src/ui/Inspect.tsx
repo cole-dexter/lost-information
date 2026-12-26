@@ -19,12 +19,16 @@ function Overview({
   frame,
   focus,
   move,
-  zoom,
+  zoomX,
+  zoomY,
+  hostRatio,
 }: {
   frame: Raster
   focus: Focus
   move: (p: Focus) => void
-  zoom: number
+  zoomX: number
+  zoomY: number
+  hostRatio: number
 }) {
   const active = useRef(false)
   function locate(node: HTMLElement, x: number, y: number) {
@@ -35,6 +39,10 @@ function Overview({
     <button
       type="button"
       class="overview"
+      style={{
+        aspectRatio: String(frame.width / frame.height),
+        maxWidth: `${(36 * frame.width) / (frame.height * hostRatio)}%`,
+      }}
       aria-label="Move detail area with pointer or arrow keys"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -59,11 +67,11 @@ function Overview({
         if (e.detail === 0) move({ x: 0.5, y: 0.5 })
       }}
     >
-      <Photo frame={frame} label="Reference overview" />
+      <Photo frame={frame} label="Overview of the left image" />
       <span
         style={{
-          width: `${100 / zoom}%`,
-          height: `${100 / zoom}%`,
+          width: `${100 / zoomX}%`,
+          height: `${100 / zoomY}%`,
           left: `${100 * focus.x}%`,
           top: `${100 * focus.y}%`,
         }}
@@ -72,12 +80,22 @@ function Overview({
   )
 }
 
+// Keep the same spot and magnification when a different comparison file loads.
+export function useLens(wingDetail: boolean) {
+  const [split, setSplit] = useState(50)
+  const [zoom, setZoom] = useState(wingDetail ? 4 : 1)
+  const [gain, setGain] = useState(6)
+  const [focus, setFocus] = useState({ x: 0.832, y: 0.433 })
+  return { split, setSplit, zoom, setZoom, gain, setGain, focus, setFocus }
+}
+
 type Props = {
   left: Raster
   right: Raster
   leftLabel: string
   rightLabel: string
   differenceMode: boolean
+  lens: ReturnType<typeof useLens>
   paired: boolean
   setPaired: (b: boolean) => void
 }
@@ -89,41 +107,44 @@ export function Inspect({
   leftLabel,
   rightLabel,
   differenceMode,
+  lens,
   paired,
   setPaired,
 }: Props) {
-  const [split, setSplit] = useState(50)
-  const [zoom, setZoom] = useState(1)
-  const [gain, setGain] = useState(6)
-  const [focus, setFocus] = useState({ x: 0.715, y: 0.432 })
+  const { split, setSplit, zoom, setZoom, gain, setGain, focus, setFocus } = lens
   const error = useMemo(
     () => (differenceMode ? difference(left, right, gain) : undefined),
     [differenceMode, left, right, gain],
   )
   const pair = !differenceMode && paired
-  const point = { x: clamp(focus.x, zoom), y: clamp(focus.y, zoom) }
+  const [ratio, setRatio] = useState(1)
+  // Magnify both panes by the same factor. In a narrow pair show extra vertical
+  // context instead of stretching either frame or leaving a wide empty border.
+  const aspect = left.width / left.height
+  const nativeAspect = aspect * (pair ? 2 : 1)
+  const displayAspect =
+    pair && zoom > 1 ? Math.max(nativeAspect / zoom, Math.min(nativeAspect, ratio)) : nativeAspect
+  const zoomY = (zoom * displayAspect) / nativeAspect
+  const point = { x: clamp(focus.x, zoom), y: clamp(focus.y, zoomY) }
   const style = {
     width: `${100 * zoom}%`,
-    height: `${100 * zoom}%`,
+    height: `${100 * zoomY}%`,
     left: `${(0.5 - point.x * zoom) * 100}%`,
-    top: `${(0.5 - point.y * zoom) * 100}%`,
+    top: `${(0.5 - point.y * zoomY) * 100}%`,
   }
-  const [ratio, setRatio] = useState(1)
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!host.current) return
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
-      if (height > 0) setRatio(width / height)
+      if (height > 0 && width > 0) setRatio(width / height)
     })
     observer.observe(host.current)
     return () => observer.disconnect()
   }, [])
 
-  const aspect = left.width / left.height
-  const displayAspect = aspect * (pair ? 2 : 1)
-  const bounds = displayAspect > ratio ? { width: '100%' } : { height: '100%' }
+  const bounds = displayAspect >= ratio ? { width: '100%' } : { height: '100%' }
   const active = useRef(false)
   function move(node: HTMLElement, x: number) {
     const box = node.getBoundingClientRect()
@@ -194,7 +215,16 @@ export function Inspect({
             </>
           )}
         </div>
-        {zoom > 1 && <Overview zoom={zoom} frame={left} focus={point} move={setFocus} />}
+        {zoom > 1 && (
+          <Overview
+            hostRatio={ratio}
+            zoomX={zoom}
+            zoomY={zoomY}
+            frame={left}
+            focus={point}
+            move={setFocus}
+          />
+        )}
       </div>
       <div class="inspect-tools">
         {!error ? (
@@ -232,7 +262,7 @@ export function Inspect({
             <button
               key={z}
               type="button"
-              aria-label={z === 1 ? 'Fit image' : `Magnify ${z} times`}
+              aria-label={z === 1 ? '1× · Fit image' : `${z}× · Magnify ${z} times`}
               aria-pressed={z === zoom}
               onClick={() => setZoom(z)}
             >

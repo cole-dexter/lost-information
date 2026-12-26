@@ -1,5 +1,5 @@
 import { render } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Raster } from './codec/pixels.ts'
 import { REFERENCE, readImage } from './collection.ts'
 import { Alert, chapters, name, type Route, routes } from './ui/common.tsx'
@@ -15,6 +15,7 @@ function routeFromHash(): Route {
 
 function App() {
   const [route, setRoute] = useState<Route>(routeFromHash)
+  const navigated = useRef(false)
   const [modal, setModal] = useState<'index' | 'notes' | null>(null)
   const [motion, setMotion] = useState(
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -26,11 +27,9 @@ function App() {
   useEffect(() => {
     const hash = () => {
       setModal(null)
+      navigated.current = true
       setRoute(routeFromHash())
       window.scrollTo(0, 0)
-      requestAnimationFrame(() =>
-        document.querySelector('main h1')?.scrollIntoView({ block: 'nearest' }),
-      )
     }
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const motionChange = () => setMotion(!media.matches)
@@ -44,7 +43,20 @@ function App() {
   useEffect(() => {
     const chapter = chapters.find((c) => c.id === route)
     document.title = chapter ? `${chapter.name} · ${name}` : name
-    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+    if (!navigated.current) return
+    // A chapter can mount after a local file has been checked. Move focus only on
+    // in-app navigation so the skip link remains first on a direct visit.
+    const observer = new MutationObserver(focusChapter)
+    function focusChapter() {
+      const heading = document.querySelector<HTMLElement>('main h1')
+      if (!heading && !document.querySelector('[role=alert]')) return
+      observer.disconnect()
+      navigated.current = false
+      if (!document.querySelector('dialog[open]')) heading?.focus({ preventScroll: true })
+    }
+    observer.observe(document.body, { childList: true, subtree: true })
+    focusChapter()
+    return () => observer.disconnect()
   }, [route])
   useEffect(() => {
     if (source || route === 'language') return

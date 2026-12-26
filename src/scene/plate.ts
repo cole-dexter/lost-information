@@ -81,3 +81,8 @@ export type Sculpture = {
   update: (next: SceneState) => void
   destroy: () => void
 }
+
+export function coreRadius(ratio: number) {
+  // A bounded artistic size cue. A positive floor keeps small packets visible.
+  return 0.075 + 0.62 * Math.cbrt(ratio)
+}

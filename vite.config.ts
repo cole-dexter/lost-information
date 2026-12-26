@@ -13,7 +13,22 @@ const headers = Object.fromEntries(
 )
 
 export default defineConfig({
-  build: { target: 'es2022', assetsInlineLimit: 0 },
+  build: {
+    target: 'es2022',
+    assetsInlineLimit: 0,
+    // Leave Three.js off the two-dimensional path. Its large renderer and math
+    // core can be fetched in parallel, then cached independently of the artwork.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-core', test: /three[\\/]build[\\/]three\.core\.js$/ },
+            { name: 'three-renderer', test: /three[\\/]build[\\/]three\.module\.js$/ },
+          ],
+        },
+      },
+    },
+  },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@jsquash/jpeg'] },
   preview: { headers },

@@ -22,7 +22,7 @@ export function Header({ index, notes, motion, toggleMotion }: HeaderProps) {
   }
   return (
     <header class="topbar">
-      <a class="wordmark" href="#foyer" aria-label={`${name} home`}>
+      <a class="wordmark" href="#foyer" aria-label={`MLI · ${name} home`}>
         <Mark />
         <span>MLI</span>
       </a>
@@ -77,8 +77,7 @@ export function Foyer({ source, motion }: { source?: Raster; motion: boolean }) 
           <span>
             of <em>Lost</em>
           </span>
-          <br />
-          Information
+          <br /> Information
         </h1>
         <p>When does compression stop preserving reality and start creating it?</p>
         <a class="primary" href="#lossless">

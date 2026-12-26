@@ -1,3 +1,4 @@
+import { defaultDecodeOptions, defaultEncodeOptions } from '@jsquash/jpeg/meta.js'
 import type { ComponentChildren } from 'preact'
 import { measure, type Raster, type Result } from '../codec/pixels.ts'
 import { type Collection, ORIGINAL, REFERENCE } from '../collection.ts'
@@ -32,6 +33,7 @@ type Props = {
   target?: number
   localSize?: number
   left: Raster
+  peerBytes?: number
   leftLabel: string
   rightLabel: string
 }
@@ -45,6 +47,7 @@ export function RecordModal({
   localSize,
   close,
   left,
+  peerBytes,
   leftLabel,
   rightLabel,
 }: Props) {
@@ -53,6 +56,7 @@ export function RecordModal({
   const learned = mode === 'learned' ? collection?.learned.levels[index] : undefined
   const diffusion = mode === 'generative' ? collection?.diffusion : undefined
   const peer = source !== left ? measure(left, result.decoded) : undefined
+  const leftVsSource = peer ? measure(source, left) : undefined
   const sample = diffusion?.samples[index]
   const base =
     'museum-' +
@@ -71,6 +75,7 @@ export function RecordModal({
         format: formats[mode],
         source: localSize ? 'Local file' : 'Morpho helenor',
         sourceFileBytes: localSize ?? ORIGINAL.bytes,
+        original: localSize ? undefined : ORIGINAL,
         reference: localSize ? undefined : REFERENCE,
         width: source.width,
         height: source.height,
@@ -79,13 +84,31 @@ export function RecordModal({
         bitsPerPixel: (8 * wire.length) / pixels,
         targetBytes: target,
         quality: result.quality,
+        encoding:
+          mode === 'lossless'
+            ? {
+                library: 'fflate 0.8.4',
+                gzip: { level: 6, mtime: 0 },
+                input: 'uint16be width, uint16be height, then row-major RGB8',
+              }
+            : mode === 'lossy'
+              ? {
+                  library: '@jsquash/jpeg 1.6.0',
+                  encode: { ...defaultEncodeOptions, quality: result.quality },
+                  decode: defaultDecodeOptions,
+                }
+              : undefined,
         sourceComparison: metrics,
         psnrConvention: 'null means zero squared error (+infinity)',
-        additionalComparison: peer ? { left: leftLabel, right: rightLabel, ...peer } : undefined,
+        additionalComparison: peer
+          ? { left: leftLabel, leftBytes: peerBytes, leftVsSource, right: rightLabel, ...peer }
+          : undefined,
         codec: learned
           ? {
               model: collection?.learned.model,
               version: collection?.learned.version,
+              objective: collection?.learned.objective,
+              headerBytes: collection?.learned.headerBytes,
               level: learned,
             }
           : undefined,
@@ -97,6 +120,8 @@ export function RecordModal({
               output: sample?.output,
               seed: sample?.seed,
               condition: diffusion.condition,
+              width: diffusion.width,
+              height: diffusion.height,
               weightsBytes: diffusion.weightsBytes,
               steps: diffusion.steps,
               eta: diffusion.eta,
@@ -135,15 +160,15 @@ export function RecordModal({
         <h3>{formats[mode]}</h3>
         {mode === 'lossless' && (
           <p>
-            One gzip member wraps two unsigned 16-bit dimensions followed by row-major RGB. We
+            One gzip member wraps two big-endian 16-bit dimensions followed by row-major RGB. We
             decompress and compare every channel locally. The size is determined by this image.
           </p>
         )}
         {mode === 'lossy' && (
           <p>
             MozJPEG via jSquash 1.6.0, progressive, with its tables and headers. A byte target runs
-            a bounded search and picks the nearest size tested. Quality is an encoder setting, not a
-            percentage of facts retained.
+            a bounded search and picks the nearest size tested. Quality is an encoder setting. Even
+            at 100, a JPEG can differ from the reference.
           </p>
         )}
         {learned && (
@@ -179,7 +204,19 @@ export function RecordModal({
               <Row term="Decoder tensors">{bytes(learned.decoderTensorBytes)}</Row>
             </>
           )}
-          {diffusion && <Row term="Shared model files">{bytes(diffusion.weightsBytes)}</Row>}
+          {diffusion && (
+            <>
+              <Row term="Shared weights">{bytes(diffusion.weightsBytes)}</Row>
+              <Row term="Shared configuration">
+                {bytes(
+                  Object.entries(diffusion.files).reduce(
+                    (n, [path, digest]) => n + (path.endsWith('.json') ? digest.bytes : 0),
+                    0,
+                  ),
+                )}
+              </Row>
+            </>
+          )}
           {(learned || sample) && (
             <Row term="Display PNG">{bytes((learned ?? sample)?.output.bytes ?? 0)}</Row>
           )}
@@ -195,7 +232,7 @@ export function RecordModal({
         )}
       </section>
       <section class="note">
-        <h3>Against the reference</h3>
+        <h3>{rightLabel} against the reference</h3>
         <dl class="facts">
           <Row term="Changed pixels">
             {fmt(metrics.changed)} / {fmt(pixels)}
@@ -208,6 +245,16 @@ export function RecordModal({
           0–255 scale. PSNR uses 10 log₁₀(255² / mean squared error). Zero error gives infinite
           PSNR. Neither score judges plausibility.
         </p>
+        {leftVsSource && (
+          <>
+            <h3>{leftLabel} against the reference</h3>
+            <dl class="facts">
+              {peerBytes && <Row term="Comparison input">{bytes(peerBytes)}</Row>}
+              <Row term="Mean absolute error">{leftVsSource.mae.toFixed(4)}</Row>
+              <Row term="PSNR">{fidelity(leftVsSource.psnr)}</Row>
+            </dl>
+          </>
+        )}
         {peer && (
           <p class="peer">
             {leftLabel} vs {rightLabel} differ at {fmt(peer.changed)} pixels. Their MAE is{' '}

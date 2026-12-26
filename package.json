@@ -17,7 +17,11 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:browser": "playwright test",
     "verify": "npm run lint && npm test && npm run build && npm run test:browser",
-    "check:cloudflare": "cf deploy ./dist --dry-run"
+    "check:cloudflare": "cf deploy ./dist --dry-run",
+    "evidence": "node tools/evidence.mjs",
+    "profile": "node tools/evidence.mjs --profile",
+    "measure": "node --experimental-strip-types tools/measure.ts",
+    "unpack": "node --experimental-strip-types tools/unpack.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",
