@@ -6,7 +6,8 @@ export const MAX_MESSAGE = 512
 const HALF = 2 ** 31,
   QUARTER = 2 ** 30,
   TOP = 2 ** 32 - 1,
-  MAGIC = 0x4d4c4131
+  MAGIC = { mlp: 0x4d4c4131, transformer: 0x4d545231, context: 0x4d4b5431 }
+export type ArithmeticModel = keyof typeof MAGIC
 
 /** Integer inclusive interval. Encoders and decoders perform the very same
  * renormalizations, including the middle-half (underflow) case. */
@@ -30,7 +31,7 @@ class Interval {
   }
 }
 
-export function compressText(input: Bytes, predict: Predict) {
+export function compressText(input: Bytes, predict: Predict, model: ArithmeticModel = 'mlp') {
   if (input.length > MAX_MESSAGE) throw new Error('Message too long')
   const data: number[] = []
   let bits = 0,
@@ -66,16 +67,20 @@ export function compressText(input: Bytes, predict: Predict) {
   emit(interval.low < QUARTER ? 0 : 1)
   const wire = new Uint8Array(HEADER + data.length)
   const header = new DataView(wire.buffer)
-  header.setUint32(0, MAGIC)
+  header.setUint32(0, MAGIC[model])
   header.setUint32(4, input.length)
   wire.set(data, HEADER)
   return { wire, probabilities, ideal, bits }
 }
 
-export function expandText(wire: Bytes, predict: Predict) {
+export function expandText(wire: Bytes, predict: Predict, model: ArithmeticModel = 'mlp') {
   const header = new DataView(wire.buffer, wire.byteOffset, wire.byteLength)
-  if (wire.length <= HEADER || header.getUint32(0) !== MAGIC || header.getUint32(4) > MAX_MESSAGE)
-    throw new Error('Invalid MLA1 stream')
+  if (
+    wire.length <= HEADER ||
+    header.getUint32(0) !== MAGIC[model] ||
+    header.getUint32(4) > MAX_MESSAGE
+  )
+    throw new Error('Invalid arithmetic stream')
   const output = new Uint8Array(header.getUint32(4))
   let bit = HEADER * 8,
     code = 0
@@ -110,6 +115,6 @@ export function expandText(wire: Bytes, predict: Predict) {
     Math.ceil(expectedBits / 8) !== wire.length ||
     (wire[wire.length - 1] & ((1 << ((8 - (expectedBits % 8)) % 8)) - 1)) !== 0
   )
-    throw new Error('Invalid MLA1 length or padding')
+    throw new Error('Invalid arithmetic length or padding')
   return output
 }

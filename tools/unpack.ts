@@ -3,10 +3,18 @@ import { createHash } from 'node:crypto'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { PNG } from 'pngjs'
-import { compressText, expandText, MAX_MESSAGE } from '../src/codec/arithmetic.ts'
+import {
+  type ArithmeticModel,
+  compressText,
+  expandText,
+  MAX_MESSAGE,
+} from '../src/codec/arithmetic.ts'
 import { type Bytes, MAX_SIDE, raster, rgba } from '../src/codec/pixels.ts'
 import { predictor } from '../src/codec/predictor.ts'
 import { parseLanguage } from '../src/collection.ts'
+import { adaptive } from '../src/mind/coding.ts'
+import { TRANSFORMER_HASH } from '../src/mind/identity.ts'
+import { readTransformer, transformer } from '../src/mind/transformer.ts'
 
 function network() {
   const manifest = new URL('../public/collection/language.json', import.meta.url)
@@ -17,11 +25,22 @@ function network() {
   return predictor(data)
 }
 
+function reader(model: ArithmeticModel) {
+  if (model === 'context') return adaptive
+  if (model === 'mlp') return network
+  const data = readFileSync(new URL('../public/mind/transformer.bin', import.meta.url))
+  if (createHash('sha256').update(data).digest('hex') !== TRANSFORMER_HASH)
+    throw new Error('Incorrect transformer')
+  const weights = readTransformer(data)
+  return () => transformer(weights)
+}
+
 export function unpack(name: string, wire: Bytes) {
-  if (name.endsWith('.mla')) {
-    const predict = network()
-    const bytes = expandText(wire, predict)
-    const encoded = compressText(bytes, predict)
+  if (/\.(mla|mtr|mkt)$/.test(name)) {
+    const model = name.endsWith('.mtr') ? 'transformer' : name.endsWith('.mkt') ? 'context' : 'mlp'
+    const create = reader(model)
+    const bytes = expandText(wire, create(), model)
+    const encoded = compressText(bytes, create(), model)
     if (!Buffer.from(encoded.wire).equals(wire)) throw new Error('Noncanonical arithmetic code')
     return bytes
   }
@@ -35,7 +54,7 @@ export function unpack(name: string, wire: Bytes) {
     png.data = Buffer.from(rgba(source))
     return PNG.sync.write(png, { colorType: 2 })
   }
-  throw new Error('Expected a .mla, .rgb.gz or .txt.gz file')
+  throw new Error('Expected an .mla, .mtr, .mkt, .rgb.gz or .txt.gz file')
 }
 
 if (import.meta.main) {

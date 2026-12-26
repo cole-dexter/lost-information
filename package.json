@@ -22,6 +22,8 @@
     "evidence": "node tools/evidence.mjs",
     "profile": "node tools/evidence.mjs --profile",
     "measure": "node --experimental-strip-types tools/measure.ts",
+    "measure:arena": "node --experimental-strip-types tools/arena.ts",
+    "measure:limits": "node --experimental-strip-types tools/trials.ts",
     "unpack": "node --experimental-strip-types tools/unpack.ts"
   },
   "dependencies": {

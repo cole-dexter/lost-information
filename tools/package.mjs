@@ -14,7 +14,7 @@ const files = [
 ]
 const inputs = {}
 for (const name of files.sort()) {
-  if (!/^(?:(?:assets|collection)\/)?[\w-]+(?:\.[\w-]+)*$/.test(name)) {
+  if (!/^(?:(?:assets|collection|chamber|mind|arena|sound)\/)?[\w-]+(?:\.[\w-]+)*$/.test(name)) {
     throw new Error(`Unexpected path in the build: ${name}`)
   }
   inputs[name] = new Uint8Array(await readFile(new URL(name, root)))

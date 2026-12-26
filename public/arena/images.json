@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "source": "40cf5067ebd3b0648c73bb2bb8eb5876ca409ffa690a2b2385d71140cd0cbb63",
+  "gzip": {
+    "bytes": 1066779,
+    "sha256": "5a74ccf5d8f64cb1c3e264c8ed940c31c9116c191d5dbbda60bc6e45da611c87"
+  },
+  "pairs": [
+    {
+      "quality": 9,
+      "level": 1,
+      "jpeg": {
+        "file": "q9.jpg",
+        "bytes": 6745,
+        "sha256": "f5d15955a288935dddb8997a6d1f2a8a91fc7ef8b3b763d7f33e11ea85f7aefe",
+        "rgbSha256": "47756f9612baba90ca881dbd70911f0a3c7803e77e915f6ce176417f1c067243",
+        "framing": 505,
+        "score": {
+          "changed": 442199,
+          "mae": 8.234138394579475,
+          "psnr": 26.473331201303935,
+          "ssim": 0.7516422664881548
+        }
+      },
+      "learned": {
+        "changed": 441992,
+        "mae": 5.811751000675154,
+        "psnr": 28.877944454749944,
+        "ssim": 0.8234075000994845
+      }
+    },
+    {
+      "quality": 29,
+      "level": 4,
+      "jpeg": {
+        "file": "q29.jpg",
+        "bytes": 18692,
+        "sha256": "83d52fd36cdff9b5580788756cba22eb8e0fa7dab6f48d655710736d83188c2d",
+        "rgbSha256": "719825d62f7f8b9fe2f84f036cc8aa3f2c9a7c24bbbaa48582f02cedf1ac8e44",
+        "framing": 586,
+        "score": {
+          "changed": 440952,
+          "mae": 5.092656641830633,
+          "psnr": 30.123457181198642,
+          "ssim": 0.8700856443769621
+        }
+      },
+      "learned": {
+        "changed": 440474,
+        "mae": 3.9163268289448303,
+        "psnr": 32.22396109066712,
+        "ssim": 0.9000172980292769
+      }
+    },
+    {
+      "quality": 82,
+      "level": 7,
+      "jpeg": {
+        "file": "q82.jpg",
+        "bytes": 63099,
+        "sha256": "34d845eefd093d088a63c4c724f4f72862998b685d07a67ee597591408297be6",
+        "rgbSha256": "e64b0412dddc96ba82ae95589293f18c1e05303de2e03d3e8551b534b8204e67",
+        "framing": 559,
+        "score": {
+          "changed": 430567,
+          "mae": 2.8646858121141974,
+          "psnr": 34.87564923919598,
+          "ssim": 0.957293013936506
+        }
+      },
+      "learned": {
+        "changed": 435193,
+        "mae": 2.2667032877604165,
+        "psnr": 37.31909229490461,
+        "ssim": 0.9670763273909182
+      }
+    }
+  ]
+}

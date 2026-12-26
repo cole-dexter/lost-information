@@ -30,4 +30,6 @@ jobs:
         run: |
           node tools/notices.mjs
           npm run measure
-          git diff --exit-code -- public/credits.txt docs/measurements.json
+          npm run measure:arena
+          npm run measure:limits
+          git diff --exit-code -- public/credits.txt public/arena docs/measurements.json docs/trials.json
