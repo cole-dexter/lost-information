@@ -42,6 +42,15 @@ const collection = v.strictObject({
   width: v.literal(768),
   height: v.literal(576),
   original: file,
+  runtime: v.strictObject({
+    device: v.literal('cpu'),
+    dtype: v.literal('float32'),
+    threads: v.literal(4),
+    python: v.literal('3.12.14'),
+    torch: v.literal('2.13.0+cpu'),
+    numpy: v.literal('1.26.4'),
+    pillow: v.literal('13.0.0'),
+  }),
   source: image,
   learned: v.strictObject({
     model: v.literal('bmshj2018-factorized'),
@@ -53,7 +62,7 @@ const collection = v.strictObject({
   diffusion: v.strictObject({
     model: v.literal('CompVis/ldm-super-resolution-4x-openimages'),
     revision: v.literal('0b55ddf931a8e3a1b426b3a50ddcf325ff84f668'),
-    version: v.literal('0.36.0'),
+    version: v.literal('0.43.0'),
     steps: v.literal(50),
     scheduler: v.literal('DDIM'),
     eta: v.literal(0),
@@ -76,7 +85,7 @@ const collection = v.strictObject({
 const language = v.strictObject({
   format: v.literal('MLM1'),
   bytes: v.literal(MODEL_BYTES),
-  sha256: hash,
+  sha256: v.literal('3c48c0464335a7eac19ffd6e45039ec67817e40a558bea79a07e266573b79485'),
   seed: v.literal(1876),
   context: v.literal(6),
   embedding: v.literal(16),
@@ -149,12 +158,31 @@ export async function readBytes(entry: RecordFile) {
   return bytes
 }
 
-export async function readImage(entry: ImageFile, width = 768, height = 576) {
-  const bytes = await readBytes(entry)
+async function decodeAsset(entry: ImageFile, bytes: Bytes, width: number, height: number) {
   const result = await decodePhoto(new Blob([bytes], { type: 'image/png' }))
   if (result.width !== width || result.height !== height)
     throw new Error('Unexpected image dimensions.')
   await assertHash(result.rgb, entry.rgbSha256)
+  return result
+}
+
+export async function readImage(entry: ImageFile) {
+  return decodeAsset(entry, await readBytes(entry), 768, 576)
+}
+
+// A single verified PNG backs the thumbnail, magnifier and every seed packet.
+// Keep it only for this manifest's lifetime. A failed request can be retried.
+const conditions = new WeakMap<Collection, Promise<{ png: Bytes; frame: Raster }>>()
+export function readCondition(data: Collection) {
+  const current = conditions.get(data)
+  if (current) return current
+  const { condition, width, height } = data.diffusion
+  const result = readBytes(condition).then(async (png) => ({
+    png,
+    frame: await decodeAsset(condition, png, width, height),
+  }))
+  conditions.set(data, result)
+  void result.catch(() => conditions.delete(data))
   return result
 }
 
@@ -182,7 +210,7 @@ export async function loadReconstruction(
   const record = mode === 'learned' ? data.learned.levels[index] : data.diffusion.samples[index]
   const [decoded, packet] = await Promise.all([
     readImage(record.output),
-    readBytes('wire' in record ? record.wire : data.diffusion.condition),
+    'wire' in record ? readBytes(record.wire) : readCondition(data).then(({ png }) => png),
   ])
   if ('wire' in record) readMif(packet, record.quality, source.width, source.height)
   const wire = 'seed' in record ? packSeed(packet, record.seed) : packet

@@ -24,6 +24,7 @@ test('pretrained neural predictor and original corpus have pinned digests', () =
   assert.equal(corpus.length, record.corpusBytes)
   assert.throws(() => predictor(model.slice(1)))
   assert.throws(() => parseLanguage({ ...manifest, format: 'wrong' }))
+  assert.throws(() => parseLanguage({ ...manifest, sha256: '0'.repeat(64) }))
 })
 test('positive discrete distributions come only from the preceding six bytes', () => {
   const encoder = new TextEncoder()

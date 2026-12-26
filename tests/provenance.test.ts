@@ -157,6 +157,13 @@ test('rejects bad manifests before following any paths or selecting a result', a
   }
   for (const input of [null, {}, [], { ...data, version: 2 }, { ...data, width: 640 }])
     assert.throws(() => parseCollection(input))
+  for (const change of [
+    { torch: 'unlisted' },
+    { threads: 8 },
+    { device: 'cuda' },
+    { extra: 'ignored' },
+  ])
+    assert.throws(() => parseCollection({ ...data, runtime: { ...data.runtime, ...change } }))
   for (const index of [-1, 0.5, 3, 777])
     await assert.rejects(
       loadReconstruction(data, reference, 'generative', index),

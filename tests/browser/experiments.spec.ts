@@ -124,6 +124,10 @@ test('changing photo during a difference view never mixes incompatible rasters',
 test('matched-rate JPEG, learned packet, identical retained condition and seed swap', async ({
   page,
 }) => {
+  let thumbnailRequests = 0
+  page.on('request', (request) => {
+    if (request.url().endsWith('/collection/condition.png')) thumbnailRequests++
+  })
   await page.goto('/#learned')
   await packet(page, 18961)
   const peer = page.getByRole('combobox', { name: 'Compare with' })
@@ -140,6 +144,7 @@ test('matched-rate JPEG, learned packet, identical retained condition and seed s
   expect(output.file).toBe('museum-learned-q4.png')
   const record = JSON.parse((await saveFile(page, 'Save data · JSON')).bytes.toString())
   expect(record.codec.level.quality).toBe(4)
+  expect(record.runtime.torch).toBe('2.13.0+cpu')
   expect(record.sourceComparison.mae).toBeCloseTo(3.91632682894, 8)
   expect(record.additionalComparison.left).toBe('JPEG · Q29')
   await button(page, 'Close').click()
@@ -159,6 +164,8 @@ test('matched-rate JPEG, learned packet, identical retained condition and seed s
       true,
     )
     expect(metadata.generation.seed).toBe(seed)
+    expect(metadata.generation.version).toBe('0.43.0')
+    expect(metadata.runtime.device).toBe('cpu')
     expect(metadata.payloadBytes).toBe(51199)
     await button(page, 'Close').click()
   }
@@ -183,6 +190,7 @@ test('matched-rate JPEG, learned packet, identical retained condition and seed s
   await button(page, 'Packed').click()
   await button(page, 'Generated').click()
   await expect(button(page, 'Generated')).toHaveAttribute('aria-pressed', 'true')
+  expect(thumbnailRequests).toBe(1)
 })
 
 test('message bytes, probabilities, UTF-8 boundaries and independent packet recovery', async ({

@@ -7,6 +7,15 @@
     "bytes": 1202605,
     "sha256": "2ee14584f2d071b19451d3d132ebf46678609f00cbf32787fe76adc186d061e4"
   },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "python": "3.12.14",
+    "torch": "2.13.0+cpu",
+    "numpy": "1.26.4",
+    "pillow": "13.0.0"
+  },
   "source": {
     "file": "reference.png",
     "bytes": 704682,
@@ -99,7 +108,7 @@
   "diffusion": {
     "model": "CompVis/ldm-super-resolution-4x-openimages",
     "revision": "0b55ddf931a8e3a1b426b3a50ddcf325ff84f668",
-    "version": "0.36.0",
+    "version": "0.43.0",
     "steps": 50,
     "scheduler": "DDIM",
     "eta": 0,
@@ -144,13 +153,13 @@
         "seed": 17,
         "output": {
           "file": "seed-17.png",
-          "bytes": 761870,
-          "sha256": "0a53d2851bafc713381e87acadb4ffcd3901fa37cd9f897687786fb6876c9bc6",
-          "rgbSha256": "52555f242233a9cc82439abcb202d782cabe0f0834cd56e94f37aa5af53166cd"
+          "bytes": 761868,
+          "sha256": "0dc5f6a52e16dfa0e1d0e0b7ba4e4956434510018750da5d5f685027b4436ca1",
+          "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
         },
         "metrics": {
-          "mae": 7.341703438464506,
-          "psnr": 25.96301245665146,
+          "mae": 7.341706452546297,
+          "psnr": 25.963011503105946,
           "changed": 441499
         }
       },
@@ -158,13 +167,13 @@
         "seed": 83,
         "output": {
           "file": "seed-83.png",
-          "bytes": 719236,
-          "sha256": "cf3a8027911a1602c8ab2a535060eff6e84f01b84ffdee0adf4ab7eebc00a894",
-          "rgbSha256": "8c2610dae5d12cb2fd26ad03dce0b84dfca2889d333db1554f060a0c505caf85"
+          "bytes": 719235,
+          "sha256": "aa80f7e20a8a889730913ecd80257b7a662953671163f958048be2dbadfd6da5",
+          "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
         },
         "metrics": {
-          "mae": 6.774072717737268,
-          "psnr": 26.797706190717395,
+          "mae": 6.774071210696373,
+          "psnr": 26.797703109094968,
           "changed": 441599
         }
       },
@@ -172,13 +181,13 @@
         "seed": 241,
         "output": {
           "file": "seed-241.png",
-          "bytes": 747732,
-          "sha256": "fe36c37d44694592641b61ec215340c5351d2e860882abeb61007155bf786ac2",
-          "rgbSha256": "00ada277683639958c8b6c808d29fbb95afef5b6df63c4182cc1859b57e2acf7"
+          "bytes": 747730,
+          "sha256": "c50ba7d41d12f333856d56079a105bede6f2e6dc60fa054d9991ade8fe952b5d",
+          "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
         },
         "metrics": {
-          "mae": 7.257579662181713,
-          "psnr": 26.188258661113892,
+          "mae": 7.257578155140818,
+          "psnr": 26.188259707266187,
           "changed": 441882
         }
       }

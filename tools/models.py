@@ -65,6 +65,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=ROOT / ".models")
     parser.add_argument("--fetch", action="store_true", help="Fetch missing files over HTTPS")
+    parser.add_argument("--group", choices=FILES, help="Limit work to one model family")
     args = parser.parse_args()
-    for group in FILES:
+    for group in [args.group] if args.group else FILES:
         print(group, verify(args.cache, group, args.fetch))

@@ -76,6 +76,7 @@ export function RecordModal({
         format: formats[mode],
         source: localSize ? 'Local file' : 'Morpho helenor',
         sourceFileBytes: localSize ?? ORIGINAL.bytes,
+        runtime: collection?.runtime,
         original: localSize ? undefined : ORIGINAL,
         reference: localSize ? undefined : REFERENCE,
         width: source.width,
@@ -174,16 +175,16 @@ export function RecordModal({
         )}
         {learned && (
           <p>
-            Precomputed with CompressAI 1.2.8, Ballé factorized prior, MSE training, level{' '}
-            {learned.quality}. A 9-byte header carries the format, level and dimensions. The rest is
-            an actual entropy-coded latent.
+            Precomputed with CompressAI {collection?.learned.version}, Ballé factorized prior, MSE
+            training, level {learned.quality}. A 9-byte header carries the format, level and
+            dimensions. The rest is an actual entropy-coded latent.
           </p>
         )}
         {diffusion && (
           <p>
-            Conditional generation with CompVis latent diffusion, precomputed on CPU. A bicubic RGB
-            thumbnail is stored as PNG. Our packet prefixes the PNG with a 4-byte seed for the
-            specified draw. The model runs 50 DDIM steps at η = 0.
+            Conditional generation with CompVis latent diffusion, precomputed on CPU with Diffusers{' '}
+            {diffusion.version}. A bicubic RGB thumbnail is stored as PNG. Our packet prefixes the
+            PNG with a 4-byte seed for the specified draw. The model runs 50 DDIM steps at η = 0.
           </p>
         )}
         <dl class="facts">

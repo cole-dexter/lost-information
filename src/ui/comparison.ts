@@ -1,6 +1,6 @@
 import { useMemo } from 'preact/hooks'
 import { measure, type Raster, raster } from '../codec/pixels.ts'
-import { loadCollection, loadReconstruction, readImage } from '../collection.ts'
+import { loadCollection, loadReconstruction, readCondition } from '../collection.ts'
 import { useCodec, useJob } from './jobs.ts'
 import type { ImageMode } from './Record.tsx'
 
@@ -75,7 +75,7 @@ export function useComparison({
   const condition = useJob(
     useMemo(() => {
       if (!generative || !data) return
-      return () => readImage(data.diffusion.condition, data.diffusion.width, data.diffusion.height)
+      return async () => (await readCondition(data)).frame
     }, [data, generative]),
     retry,
   )

@@ -151,9 +151,9 @@
       "packetSha256": "b0cd4dc33b870fc2f9bc1421e40bd65e40b87c3e02d8ed25c6f1c9c527194e0a",
       "bpp": 0.92590784,
       "changed": 441499,
-      "mae": 7.34170344,
-      "psnr": 25.96301246,
-      "rgbSha256": "52555f242233a9cc82439abcb202d782cabe0f0834cd56e94f37aa5af53166cd"
+      "mae": 7.34170645,
+      "psnr": 25.9630115,
+      "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
     },
     {
       "seed": 83,
@@ -161,9 +161,9 @@
       "packetSha256": "813d2fda8cf7bd4cddec8909210b7d64e805fd26900b0efc83a5de0003a4cf91",
       "bpp": 0.92590784,
       "changed": 441599,
-      "mae": 6.77407272,
-      "psnr": 26.79770619,
-      "rgbSha256": "8c2610dae5d12cb2fd26ad03dce0b84dfca2889d333db1554f060a0c505caf85"
+      "mae": 6.77407121,
+      "psnr": 26.79770311,
+      "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
     },
     {
       "seed": 241,
@@ -171,9 +171,9 @@
       "packetSha256": "69d7438430490f202bfda448bf2e06c8381920a5d882627ff8857cf3605f6425",
       "bpp": 0.92590784,
       "changed": 441882,
-      "mae": 7.25757966,
-      "psnr": 26.18825866,
-      "rgbSha256": "00ada277683639958c8b6c808d29fbb95afef5b6df63c4182cc1859b57e2acf7"
+      "mae": 7.25757816,
+      "psnr": 26.18825971,
+      "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
     }
   ],
   "withinCondition": [
@@ -183,8 +183,8 @@
         83
       ],
       "changed": 441558,
-      "mae": 6.63150816,
-      "psnr": 26.83001066
+      "mae": 6.63150665,
+      "psnr": 26.83000974
     },
     {
       "seeds": [
@@ -192,8 +192,8 @@
         241
       ],
       "changed": 441754,
-      "mae": 7.02447359,
-      "psnr": 26.33789517
+      "mae": 7.02447811,
+      "psnr": 26.33789707
     },
     {
       "seeds": [
@@ -202,7 +202,7 @@
       ],
       "changed": 441794,
       "mae": 6.63067401,
-      "psnr": 26.99706958
+      "psnr": 26.99706968
     }
   ],
   "language": {
