@@ -17,6 +17,10 @@ FRAMING = FORMAT.size + SCALES.size
 
 
 def make_wav(values):
+    if values.shape != (LENGTH, CHANNELS) or not np.isfinite(values).all():
+        raise ValueError("Expected finite stereo samples")
+    if values.min() < -32768 or values.max() > 32767 or not np.array_equal(values, np.rint(values)):
+        raise ValueError("Expected signed 16-bit PCM")
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         w.setparams((CHANNELS, 2, RATE, LENGTH, "NONE", "not compressed"))
@@ -50,7 +54,8 @@ def conventional(pcm, bitrate=None):
 
 
 def read_conventional(data, kind):
-    if kind not in ("ogg", "flac") or len(data) > LENGTH * 4 or not data.startswith((b"fLaC", b"OggS")):
+    magic = {"ogg": b"OggS", "flac": b"fLaC"}
+    if kind not in magic or len(data) > LENGTH * 4 or not data.startswith(magic[kind]):
         raise ValueError("Expected a museum FLAC or Ogg file")
     raw = ffmpeg(["-f", kind, "-i", "-", "-f", "s16le", "-acodec", "pcm_s16le", "-"], data)
     return np.frombuffer(raw, dtype="<i2").reshape(LENGTH, CHANNELS)
@@ -92,10 +97,14 @@ def flac_framing(data):
 def pack_codes(codes, scales, pad):
     chunks, batch, books, steps = codes.shape
     if ((chunks, batch, steps, pad) != (CHUNKS, 1, STEPS, PAD) or books not in (2, 4, 8, 16)
-            or codes.min() < 0 or codes.max() >= 1024):
+            or codes.dtype.kind not in "iu" or codes.min() < 0 or codes.max() >= 1024):
         raise ValueError("Unexpected EnCodec frame shape or index")
+    if np.any(codes[-1, :, :, -pad:]):
+        raise ValueError("Expected zero padding")
+    if len(scales) != CHUNKS or not all(0 < x <= 1.001 for x in scales):
+        raise ValueError("Invalid normalization")
     header = FORMAT.pack(b"MEC1", LENGTH, books, chunks, steps, pad) + SCALES.pack(*scales)
-    values = codes.reshape(-1, 1)
+    values = codes.astype(np.int64).reshape(-1, 1)
     bits = (values >> np.arange(9, -1, -1)) & 1
     if bits.size % 8:
         raise ValueError("Expected complete octets")

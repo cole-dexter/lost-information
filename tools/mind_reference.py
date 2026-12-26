@@ -17,6 +17,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 MIND = ROOT / "public/mind"
 MLP_PATH = ROOT / "public/collection/predictor.bin"
+MTF_SHA = "d7498308a47a58eb60a10dfbf9faff406a4ffb527adcd7d72783882d81e88313"
+MLP_SHA = "3c48c0464335a7eac19ffd6e45039ec67817e40a558bea79a07e266573b79485"
+BOOKS_SHA = "40c3927b77f65cd6bf7a233b23b77a9d2275c65fd43b6e7955ba206c05c716f8"
 WINDOW, D, H, WIDTH = 48, 32, 4, 8
 HALF, QUARTER = 1 << 31, 1 << 30
 FORMATS = {"transformer": b"MTR1", "context": b"MKT1", "mlp": b"MLA1"}
@@ -39,8 +42,8 @@ def cdf(scores):
     return np.concatenate(([0], np.cumsum(weights)))
 
 
-def read_model(data, magic, length):
-    if len(data) != length or not data.startswith(magic):
+def read_model(data, magic, length, expected):
+    if len(data) != length or not data.startswith(magic) or sha(data) != expected:
         raise ValueError("Unexpected model format")
     offset = len(magic)
 
@@ -55,7 +58,7 @@ def read_model(data, magic, length):
 
 class Transformer:
     def __init__(self, path=MIND / "transformer.bin"):
-        take = read_model(path.read_bytes(), b"MTF1" + bytes([32, 48, 4, 3]), 56396)
+        take = read_model(path.read_bytes(), b"MTF1" + bytes([32, 48, 4, 3]), 56396, MTF_SHA)
         self.emb = take(257, 32, "<i2")
         self.pos = take(48, 32, "<i2")
         self.layers = [(take(96, 32), take(32, 32), take(64, 32), take(32, 64)) for _ in range(3)]
@@ -93,7 +96,7 @@ class Transformer:
 
 class MLP:
     def __init__(self):
-        take = read_model(MLP_PATH.read_bytes(), b"MLM1", 32024)
+        take = read_model(MLP_PATH.read_bytes(), b"MLM1", 32024, MLP_SHA)
         self.emb, self.w1, self.b1 = take(257, 16), take(64, 96), take(64, dtype="<i4")
         self.w2, self.b2, self.table = take(256, 64), take(256, dtype="<i4"), take(1025, dtype="<u4")
 
@@ -200,7 +203,10 @@ def reference_rows(data):
 
 def examples():
     import gzip
-    corpus = gzip.decompress((ROOT / "assets/training/books.txt.gz").read_bytes())
+    books = (ROOT / "assets/training/books.txt.gz").read_bytes()
+    if sha(books) != BOOKS_SHA:
+        raise ValueError("Training corpus mismatch")
+    corpus = gzip.decompress(books)
     samples = [
         ("sentence", b"The light on the wing is blue."),
         ("surprise", b"The light on the wing is quartz."),

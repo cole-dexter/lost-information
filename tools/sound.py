@@ -16,6 +16,8 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "public/sound"
+INDEX_SHA = "a34813e5839a85bf38cbb69c32163a262d183a61dadca4a6d8612bde2409b8c9"
+SOURCE_SHA = "440a1776cd9e02f4a3c6ce7b76bdaf2e56b6ab2298eae194eeb8d36cf592b067"
 VOICE = "The picture is gone. What did you keep?"
 DRY = "62f19f6357e244b7746f9e567337d3d137f34f23545c3153f73741f9a3099f84"
 MODEL = "facebook/encodec_48khz"
@@ -114,6 +116,8 @@ def decode(net, packet):
 def generate(args):
     args.out.mkdir(exist_ok=True, parents=True)
     voice = source() if args.synthesize else (FOLDER / "voice.wav").read_bytes()
+    if sha(voice) != SOURCE_SHA:
+        raise ValueError("Wrong source. Check the committed WAV or Flite build.")
     pcm = read_wav(voice)
     reference = record(args.out, "voice.wav", voice)
     model, details = load(args.cache, args.fetch)
@@ -143,45 +147,77 @@ def generate(args):
     (args.out / "audio.json").write_text(json.dumps(info, indent=2) + "\n")
 
 
+def catalogue(folder):
+    raw = (folder / "audio.json").read_bytes()
+    if sha(raw) != INDEX_SHA:
+        raise ValueError("Unknown audio manifest")
+    index = json.loads(raw)
+    records = [{"id": "flac", "packet": index["lossless"]["packet"], "output": index["source"]},
+               *index["codecs"]]
+    return index["model"], records
+
+
+def identify(path, records):
+    if not path.is_file() or path.stat().st_size not in {row["packet"]["bytes"] for row in records}:
+        raise ValueError("Unexpected audio packet size")
+    wire = path.read_bytes()
+    digest = sha(wire)
+    for row in records:
+        info = row["packet"]
+        if len(wire) == info["bytes"] and digest == info["sha256"]:
+            return row, wire
+    raise ValueError("Unknown audio packet")
+
+
 def replay(args):
-    """Use only packed MEC1, Ogg and FLAC files and the decoder. No WAVs are opened."""
-    index = json.loads((args.check / "audio.json").read_text())
-    net, model = load(args.cache, False)
-    if index["model"] != model:
-        raise ValueError("Wrong decoder runtime or model")
-
-    def packet(name, expected):
-        data = (args.check / name).read_bytes()
-        if len(data) != expected["bytes"] or sha(data) != expected["sha256"]:
-            raise ValueError("Unexpected retained file")
-        return data
-
-    flac = packet("voice.flac", index["lossless"]["packet"])
-    reference = read_conventional(flac, "flac")
-    if sha(make_wav(reference)) != index["source"]["sha256"]:
-        raise ValueError("FLAC failed")
-    print("FLAC exact, source reconstructed")
-    for entry in index["codecs"]:
-        name, rate = entry["id"], entry["pair"]
-        if name not in ("encodec", "opus") or rate not in (3, 6, 12, 24):
-            raise ValueError("Unknown codec or rate")
-        ext = "mec" if name == "encodec" else "opus"
-        data = packet(f"{name}-{rate}.{ext}", entry["packet"])
-        samples = decode(net, data) if name == "encodec" else read_conventional(data, "ogg")
-        if sha(make_wav(samples)) != entry["output"]["sha256"] or scores(reference, samples) != entry["metrics"]:
-            raise ValueError("Replayed signal or measurements differ")
-        print(name, rate, "PCM and metrics match")
+    """Decode only exact museum packets. No waveform files are opened as input."""
+    expected, records = catalogue(args.check or FOLDER)
+    if args.packet:
+        if args.out.exists():
+            raise FileExistsError("Choose a new WAV path")
+        jobs = [identify(args.packet, records)]
+    else:
+        jobs = [identify(args.check / row["packet"]["file"], [row]) for row in records]
+    if any(row["id"] == "encodec" for row, _ in jobs):
+        net, model = load(args.cache, args.fetch)
+        if model != expected:
+            raise ValueError("Wrong decoder runtime or model")
+    reference = None
+    for row, wire in jobs:
+        name = row["id"]
+        if name == "flac":
+            samples = reference = read_conventional(wire, "flac")
+        elif name == "opus":
+            samples = read_conventional(wire, "ogg")
+        else:
+            samples = decode(net, wire)
+        wav = make_wav(samples)
+        if sha(wav) != row["output"]["sha256"] or len(wav) != row["output"]["bytes"]:
+            raise ValueError("Replayed signal differs")
+        if args.packet:
+            with args.out.open("xb") as dest:
+                dest.write(wav)
+        elif name != "flac" and scores(reference, samples) != row["metrics"]:
+            raise ValueError("Replayed measurements differ")
+        print(row["packet"]["file"], "matches", row["output"]["sha256"], flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=FOLDER)
-    parser.add_argument("--synthesize", action="store_true", help="Recreate the reference using Flite")
+    parser.add_argument("--out", type=Path, help="Build directory or new WAV path with --packet")
     parser.add_argument("--fetch", action="store_true", help="Download verified missing weights")
     parser.add_argument("--cache", type=Path, default=ROOT / ".models/encodec")
-    parser.add_argument("--check", type=Path, help="Replay this directory from packets only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--synthesize", action="store_true", help="Recreate the reference using Flite")
+    mode.add_argument("--check", type=Path, help="Replay this directory from packets only")
+    mode.add_argument("--packet", type=Path, help="Decode one .mec, .opus or .flac download")
     opts = parser.parse_args()
-    if opts.check:
+    if opts.check and opts.out:
+        parser.error("--check does not write any files")
+    if opts.packet and not opts.out:
+        parser.error("--packet needs a new --out filename")
+    if opts.check or opts.packet:
         replay(opts)
     else:
+        opts.out = opts.out or FOLDER
         generate(opts)

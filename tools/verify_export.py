@@ -26,14 +26,20 @@ def require(ok, what):
         raise ValueError(f"Mismatch in {what}")
 
 
+def octets(sequence, limit=95):
+    require(isinstance(sequence, list) and 0 < len(sequence) <= limit and
+            all(type(b) is int and 0 <= b <= 255 for b in sequence), "byte list")
+    return bytes(sequence)
+
+
 def check_trace(record):
-    data = bytes(record["input"])
-    require(0 < len(data) <= 95, "trace size")
+    data = octets(record["input"])
     data.decode("utf-8")
-    require(record["sha256"] == sha(MTF.read_bytes()) and record["contextWindow"] == 48, "model")
+    require(record["model"] == "Museum Byte Transformer · MTF1" and
+            record["sha256"] == sha(MTF.read_bytes()) and record["contextWindow"] == 48, "model")
     steps = []
     wire, n, ideal = encode(data, "transformer", steps)
-    require(wire == bytes(record["wire"]) and decode(wire) == data == bytes(record["decoded"]), "wire")
+    require(wire == octets(record["wire"], 1032) and decode(wire) == data == octets(record["decoded"]), "wire")
     require(record["arithmeticBits"] == n and record["intervals"] == steps, "integer intervals")
     require(record["headerBits"] == 64 and record["paddingBits"] == 8 * len(wire) - n - 64, "framing")
     close(record["idealBits"], ideal)
@@ -53,7 +59,8 @@ def check_trace(record):
         states.append(row["states"])
     p = record["projection"]
     start, end = p["start"], p["endInclusive"]
-    require(0 <= start <= end <= len(data) and start == end // 48 * 48, "projection scope")
+    require(p["method"] == "PCA after L2 normalization, all depths in selected prefix" and
+            0 <= start <= end <= len(data) and start == end // 48 * 48, "projection scope")
     vectors = np.array(states[start:end+1], dtype=np.float64).reshape(-1, 32)
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
     mean = vectors.mean(axis=0)
@@ -73,7 +80,7 @@ def check_trace(record):
 
 
 def check_edit(edit, data, i):
-    source = bytes(edit["originalInput"])
+    source = octets(edit["originalInput"])
     source.decode("utf-8")
     at = edit["at"]
     layer, head = edit["layer"], edit["head"]
@@ -182,6 +189,7 @@ def verify(path):
     if not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
         raise ValueError("Expected a local JSON export of at most 4 MiB")
     record = json.loads(path.read_text(encoding="utf-8"))
+    require(isinstance(record, dict), "export type")
     if "projection" in record:
         check_trace(record)
     elif "sweep" in record and record["version"] == 1:

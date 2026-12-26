@@ -1,11 +1,14 @@
 """Independent reference checks for the TS-produced Arena and Limits fixtures."""
 
+import argparse
 import base64
 import collections
 import gzip
 import json
 import math
 import statistics
+import struct
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -70,7 +73,10 @@ def close(a, b):
 
 
 def verify_trials():
-    results = json.loads((ROOT / "docs/trials.json").read_text())
+    raw = (ROOT / "docs/trials.json").read_bytes()
+    if sha(raw) != "0292db142ec9f64df07bf04e60ed3f148f9c94115094638927d0f736d29bd8ee":
+        raise ValueError("Unexpected trials file")
+    results = json.loads(raw)
     if results["mlp"] != sha(MLP_PATH.read_bytes()) or results["transformer"] != sha((MIND / "transformer.bin").read_bytes()):
         raise ValueError("Model mismatch")
     seen = 0
@@ -139,19 +145,45 @@ def scores(x, y):
             "psnr": 10 * math.log10(255**2 / np.square(d).mean())}
 
 
-def verify_pictures():
+def verify_pictures(download=None):
     arena = ROOT / "public/arena"
     base = ROOT / "public/collection"
-    index = json.loads((arena / "images.json").read_text())
-    source = np.array(Image.open(base / "reference.png"), dtype=np.float64)
-    for pair in index["pairs"]:
+    raw = (arena / "images.json").read_bytes()
+    if sha(raw) != "11bf83f2245e9e19ea36c9ec33ade02846d70960b7af49892086c549c24e48bf":
+        raise ValueError("Unexpected image pairs")
+    index = json.loads(raw)
+    base_manifest = (base / "images.json").read_bytes()
+    if sha(base_manifest) != "4bb7337b6cbadd82875873c6e0390a54da0654f6ae48e1a01ed985b45c962e05":
+        raise ValueError("Unexpected source manifest")
+    original = json.loads(base_manifest)
+    if sha((base / "reference.png").read_bytes()) != original["source"]["sha256"]:
+        raise ValueError("Source mismatch")
+    rgb = np.asarray(Image.open(base / "reference.png"))
+    if sha(rgb.tobytes()) != index["source"]:
+        raise ValueError("Unexpected source pixels")
+    if download is not None:
+        if download.stat().st_size != index["gzip"]["bytes"]:
+            raise ValueError("Unexpected gzip length")
+        packet = download.read_bytes()
+        if sha(packet) != index["gzip"]["sha256"]:
+            raise ValueError("Unexpected gzip packet")
+        if gzip.decompress(packet) != struct.pack(">HH", 768, 576) + rgb.tobytes():
+            raise ValueError("Unexpected gzip pixels")
+        print("The browser's gzip contains both dimensions and every source byte.")
+    source = rgb.astype(np.float64)
+    for pair, level in zip(index["pairs"], original["learned"]["levels"], strict=True):
         jpeg = pair["jpeg"]
         path = arena / jpeg["file"]
         learned = base / f'q{pair["level"]}.png'
-        if sha(path.read_bytes()) != jpeg["sha256"]:
+        if (sha(path.read_bytes()) != jpeg["sha256"] or path.stat().st_size != jpeg["bytes"] or
+                sha(learned.read_bytes()) != level["output"]["sha256"] or
+                sha((base / level["wire"]["file"]).read_bytes()) != level["wire"]["sha256"] or
+                abs(jpeg["bytes"] / level["wire"]["bytes"] - 1) > 0.05):
             raise ValueError("JPEG mismatch")
-        for file, target in [(path, jpeg["score"]), (learned, pair["learned"])]:
+        for file, target, info in [(path, jpeg["score"], jpeg), (learned, pair["learned"], level["output"])]:
             image = np.asarray(Image.open(file).convert("RGB"))
+            if sha(image.tobytes()) != info["rgbSha256"]:
+                raise ValueError("Pixel mismatch")
             ref = scores(source, image.astype(np.float64))
             print(file.name, ref, flush=True)
             for key, value in ref.items():
@@ -160,5 +192,7 @@ def verify_pictures():
 
 
 if __name__ == "__main__":
-    verify_pictures()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rgb", type=Path, help="Verify an Arena morpho.rgb.gz download too")
+    verify_pictures(parser.parse_args().rgb)
     verify_trials()
