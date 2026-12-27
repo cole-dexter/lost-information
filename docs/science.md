@@ -4,7 +4,7 @@ Look at the white markings along the dark tip of the butterfly’s right wing. S
 
 **No universal byte threshold separates preservation from invention.** A reversible code specifies every value in its chosen representation. Lossy encoders can map distinct inputs to one packet. A decoder can use prior knowledge to choose among compatible pictures. A particular detail can be faithful, blurred, misplaced or newly introduced. Looking convincing is insufficient to decide which happened.
 
-This is an educational demonstration with one reference, three learned quality levels and three draws from one conditional generator. It provides no population estimate, human preference study or new research benchmark.
+This guide follows the first five rooms with one photograph, three learned quality levels and three draws from one conditional generator. Its [companion guide](experiments.md) adds a second photograph, synthetic speech and two live prediction experiments. The measurements describe these examples. They provide no population estimate, human preference study or new research benchmark.
 
 ![Source wingtip and a candidate reconstructed from the retained thumbnail](screens/diffusion.jpg)
 
@@ -90,4 +90,4 @@ The shared predictor file is **32,024 B**. It includes quantized weights, biases
 
 Noise is a reproducible sequence of printable ASCII symbols from a 64-character alphabet and xorshift32 seed 2026. The seed is withheld from the decoder. It is hard for this English predictor to anticipate, even though other descriptions of that sequence could be shorter. Sampling from a language model chooses a plausible continuation. The lossless stream records which continuation actually occurred. Training can memorize some content, but weights alone provide no general reversible archive of the corpus.
 
-[Reproduce these numbers and inspect the file formats](reproduction.md) · [Return to the museum](../README.md)
+[Continue to rooms 06–09](experiments.md) · [Reproduce these numbers and inspect the file formats](reproduction.md) · [Return to the museum](../README.md)
