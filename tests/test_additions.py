@@ -21,6 +21,7 @@ import mind_reference as model
 import sound
 import sound_packets as packets
 import verify_export as exports
+import verify_reports as reports
 
 
 class AudioTests(unittest.TestCase):
@@ -103,6 +104,23 @@ class AudioTests(unittest.TestCase):
 
 
 class PredictorTests(unittest.TestCase):
+    def test_private_report_is_insufficient_to_decode_a_message(self):
+        data = {"version": 1, "medium": "text", "itemsPerModel": 1, "points": [],
+                "dependencies": {"collection/predictor.bin": model.MLP_SHA,
+                                 "mind/transformer.bin": model.MTF_SHA}}
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "arena-text.json"
+            report.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "text replay needs"):
+                reports.verify(report)
+            data["dependencies"]["unknown"] = "f" * 64
+            report.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "asset list"):
+                reports.verify(report)
+            report.write_bytes(bytes(100001))
+            with self.assertRaisesRegex(ValueError, "report size"):
+                reports.verify(report)
+
     def test_only_known_fixture_format(self):
         known = bytes.fromhex("4d58533100c000000029")
         self.assertEqual(model.sha(model.decode_recipe(known)),

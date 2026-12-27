@@ -19,6 +19,7 @@
     "test:browser": "playwright test",
     "verify": "npm run lint && npm test && npm run build && npm run test:browser",
     "check:cloudflare": "cf deploy ./dist --dry-run",
+    "check:offline": "node tools/check-offline.mjs",
     "evidence": "node tools/evidence.mjs",
     "profile": "node tools/evidence.mjs --profile",
     "measure": "node --experimental-strip-types tools/measure.ts",
