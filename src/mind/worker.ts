@@ -8,6 +8,7 @@ import {
   noiseSeries,
   type Plan,
   permute,
+  RandomnessUnavailable,
   type Size,
   type Study,
 } from './limits.ts'
@@ -31,7 +32,7 @@ export type Response = {
 }
 export type Query = { [K in keyof Request]: { kind: K; input: Request[K] } }[keyof Request]
 type Message = Query & { model: Bytes; mlp?: Bytes }
-export type Reply<T> = { output: T } | { done: number } | { failed: true }
+export type Reply<T> = { output: T } | { done: number } | { failed: 'randomness' | 'inference' }
 
 self.onmessage = ({ data }: MessageEvent<Message>) => {
   try {
@@ -59,7 +60,9 @@ self.onmessage = ({ data }: MessageEvent<Message>) => {
       const input = data.input
       self.postMessage({ output: CODERS.map((id) => code(input, models, id)) })
     }
-  } catch {
-    self.postMessage({ failed: true })
+  } catch (error) {
+    self.postMessage({
+      failed: error instanceof RandomnessUnavailable ? 'randomness' : 'inference',
+    })
   }
 }

@@ -74,16 +74,21 @@ export function fixture(plan: Plan, seed: number): Sample {
   return { seed, input, replaced }
 }
 
+export class RandomnessUnavailable extends Error {}
+
 export function samples(plan: Plan, source = globalThis.crypto) {
   validate(plan)
   if (plan.pattern !== 'fresh') return SEEDS.map((seed) => fixture(plan, seed))
-  if (!source?.getRandomValues)
-    throw new Error('Secure randomness is unavailable. Select a seeded example.')
-  return SEEDS.map(() => ({
-    input: source.getRandomValues(new Uint8Array(plan.length)),
-    seed: null,
-    replaced: 0,
-  }))
+  try {
+    return SEEDS.map(() => ({
+      input: source.getRandomValues(new Uint8Array(plan.length)),
+      seed: null,
+      replaced: 0,
+    }))
+  } catch {
+    // Abort even if some draws succeeded. Never fill missing samples with a fixture.
+    throw new RandomnessUnavailable('Secure randomness is unavailable.')
+  }
 }
 
 export function empirical(input: Bytes) {

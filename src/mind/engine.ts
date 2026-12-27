@@ -44,14 +44,16 @@ export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
     let worker: Worker | undefined,
       active = true
     set({ done: 0 })
-    const fail = () => {
+    const fail = (cause?: unknown) => {
       worker?.terminate()
       if (active)
         set({
           done: 0,
           input,
           error:
-            'Local inference failed. Check the model files and worker support on HTTPS or localhost.',
+            cause === 'randomness'
+              ? 'Secure randomness is unavailable in this browser. Select Seeded bytes for a reproducible comparison.'
+              : 'Local inference failed. Check the model files and worker support on HTTPS or localhost.',
         })
     }
     const timer = setTimeout(
@@ -65,7 +67,7 @@ export function useEngine<K extends keyof Request>(kind: K, input: Request[K]) {
             idle.current = undefined
             worker.onmessage = ({ data }: MessageEvent<Reply<Response[K]>>) => {
               if (!active || !worker) return
-              if ('failed' in data) fail()
+              if ('failed' in data) fail(data.failed)
               else if ('done' in data) set({ input, done: data.done })
               else {
                 worker.onmessage = null

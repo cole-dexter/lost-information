@@ -23,15 +23,10 @@ import {
 } from '../src/mind/limits.ts'
 import { projectStates } from '../src/mind/projection.ts'
 import { describeFixture, expandRecipe } from '../src/mind/recipe.ts'
-import {
-  attentionRow,
-  probability,
-  readTransformer,
-  type Trace,
-  transformer,
-} from '../src/mind/transformer.ts'
+import { attentionRow, probability, readTransformer, transformer } from '../src/mind/transformer.ts'
 import { unpack } from '../tools/unpack.ts'
 import examples from './fixtures/mind.json' with { type: 'json' }
+import { traceHash } from './trace.ts'
 
 const blob = readFileSync('public/mind/transformer.bin')
 const weights = readTransformer(blob)
@@ -93,25 +88,6 @@ test('a known-seed description is exact only for its own fixtures', () => {
     assert.throws(() => expandRecipe(bad))
   }
 })
-function traceHash(rows: Trace[]) {
-  const hash = createHash('sha256')
-  for (const r of rows) {
-    function add(v: Int32Array | Uint32Array) {
-      const data = Buffer.alloc(v.length * 4)
-      for (let i = 0; i < v.length; i++) data.writeInt32LE(v[i], i * 4)
-      hash.update(data)
-    }
-    add(r.states[0])
-    r.attention.forEach((a, i) => {
-      add(a)
-      add(r.states[i + 1])
-    })
-    add(r.logits)
-    add(r.cdf)
-  }
-  return hash.digest('hex')
-}
-
 test('open transformer, corpus identity, malformed headers and all held-out phrases', () => {
   assert.equal(digest(blob), summary.sha256)
   assert.equal(digest(blob), TRANSFORMER_HASH)
