@@ -1,0 +1,3 @@
+# Reproduce this 768-packet fixture with npm run measure:limits.
+# Keep its generator and the independent verification code visible in diffs.
+docs/trials.json linguist-generated=true

@@ -13,3 +13,15 @@
 
 /collection/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/arena/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sound/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/chamber/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mind/*
+  Cache-Control: public, max-age=0, must-revalidate

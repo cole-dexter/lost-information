@@ -1,5 +1,6 @@
 import decodeUrl from '@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm?url'
 import encodeUrl from '@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm?url'
+import { JPEG_SHA, publicFile } from '../integrity.ts'
 import { initJpeg, type JpegSetting, jpegEncoder } from './jpeg.ts'
 import { lossless, type Raster, type Result } from './pixels.ts'
 
@@ -13,19 +14,14 @@ let source: Raster
 let encodeJpeg: ReturnType<typeof jpegEncoder>
 let loaded: Promise<unknown> | undefined
 
-async function wasm(url: string) {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error('JPEG codec unavailable offline')
-  return new Uint8Array(await response.arrayBuffer())
-}
-
 async function run(request: Exclude<Request, { mode: 'source' }>) {
   if (request.mode === 'gzip') return lossless(source)
   if (typeof WebAssembly === 'undefined')
     throw new Error('JPEG needs WebAssembly. The other exhibits are available.')
-  loaded ??= Promise.all([wasm(encodeUrl), wasm(decodeUrl)]).then(([enc, dec]) =>
-    initJpeg(enc, dec),
-  )
+  loaded ??= Promise.all([
+    publicFile(encodeUrl, JPEG_SHA.enc),
+    publicFile(decodeUrl, JPEG_SHA.dec),
+  ]).then(([enc, dec]) => initJpeg(enc, dec))
   await loaded
   return encodeJpeg(request.setting)
 }

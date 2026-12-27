@@ -1,0 +1,317 @@
+.chamber-stage {
+  grid-template-columns: minmax(330px, 0.76fr) minmax(0, 1.46fr);
+  gap: clamp(26px, 4vw, 85px);
+}
+.chamber-stage .room-heading h1 {
+  font-size: clamp(42px, 3.88vw, 77px);
+}
+.chamber-stage.tabby {
+  --aqua: #f4ccaa;
+}
+.tabby .room-heading h1 em {
+  color: #ffd5b2;
+}
+.tabby .chamber-show::before {
+  position: absolute;
+  z-index: -1;
+  inset: -22% -32%;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #59321855 0%, transparent 62%);
+}
+.retained {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  padding-top: 19px;
+  border-top: var(--line);
+}
+.relic {
+  width: 34%;
+  max-width: 180px;
+  flex-shrink: 0;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 0 0 1px #ffffff23;
+  background: #05090e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.relic canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.wing .retained .lead-value {
+  font-size: clamp(28px, 2.65vw, 48px);
+  margin-top: 5px;
+}
+.retained .muted {
+  margin-top: 2px;
+}
+.retention .step-choice {
+  min-width: 44px;
+  font: 400 13px var(--mono);
+  color: var(--sub);
+  min-height: 32px;
+}
+.retention .step-choice[aria-pressed="true"] {
+  color: var(--aqua);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.reveal-switch p {
+  margin-top: 12px;
+  max-width: 30em;
+}
+.chamber-show,
+.seed-row,
+.crop-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.chamber-show {
+  position: relative;
+  flex-direction: column;
+}
+.seed-row {
+  width: 100%;
+  gap: 22px;
+}
+.seed-row .selector select {
+  min-height: 40px;
+}
+.seed-row .round {
+  height: 40px;
+  width: 40px;
+}
+.chamber-pictures {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: clamp(400px, calc(32vw + 117px), 690px);
+}
+.chamber-pictures.two-up {
+  height: clamp(345px, calc(19.4vw + 124px), 580px);
+}
+.chamber-show .crop-list {
+  flex-wrap: wrap;
+  gap: 0 17px;
+}
+.chamber-show > .muted {
+  margin-top: -12px;
+  min-height: 21px;
+  text-align: center;
+}
+.chamber-show .object-view .canvas-wrap {
+  top: 44%;
+}
+.chamber-show .object-view .turn-hint {
+  bottom: 4%;
+}
+@media (max-width: 1110px) {
+  .chamber-stage {
+    column-gap: 25px;
+  }
+  .chamber-stage .room-heading h1 {
+    font-size: clamp(39px, 4.35vw, 54px);
+  }
+  .retained {
+    gap: 15px;
+  }
+}
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .chamber-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chamber-stage .room-heading h1 {
+    font-size: clamp(38px, 7vw, 61px);
+  }
+  .chamber-pictures {
+    height: clamp(350px, calc(64vw + 125px), 620px);
+  }
+  .chamber-pictures.two-up {
+    height: clamp(270px, calc(34vw + 132px), 420px);
+  }
+  .retained {
+    gap: 22px;
+  }
+  .wing .retained .lead-value {
+    font-size: 34px;
+  }
+  .reveal-switch {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .reveal-switch p {
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  .wing-chamber .chamber-stage .room-heading h1 {
+    font-size: clamp(35px, 9.7vw, 52px);
+  }
+  .reveal-switch {
+    display: block;
+  }
+  .reveal-switch p {
+    margin-top: 10px;
+  }
+  .retained {
+    padding-top: 14px;
+  }
+  .seed-row {
+    gap: 10px;
+  }
+  .seed-row .selector {
+    gap: 5px;
+  }
+  .seed-row .selector select {
+    font-size: 14px;
+    padding: 5px 8px;
+  }
+  .chamber-show {
+    gap: 12px;
+  }
+  .chamber-show .crop-list {
+    gap: 0 13px;
+  }
+  .crop-list .exhibit-label {
+    display: none;
+  }
+  .chamber-show .segments button {
+    font-size: 13px;
+  }
+  .chamber-show .label {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .chamber-show > .muted {
+    font-size: 12px;
+    margin-top: -7px;
+  }
+}
+@media (max-width: 390px) {
+  .seed-row .selector > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .chamber-show .segments button {
+    padding-inline: 10px;
+  }
+  .wing .retained .lead-value {
+    font-size: 28px;
+  }
+  .crop-list .text-action {
+    gap: 4px;
+  }
+}
+
+.crop-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 4.5vw, 70px);
+}
+.crop-study {
+  display: flex;
+  gap: clamp(6px, 1vw, 20px);
+  min-height: 210px;
+  justify-content: center;
+}
+.crop-study figure {
+  flex: 1 1 0;
+  max-width: 260px;
+  text-align: center;
+}
+.crop-study:where(.with-reference) figure:where(:last-child) {
+  order: -1;
+}
+.crop-study canvas {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+.crop-study figcaption {
+  margin-top: 10px;
+  font: 400 13px / 1.65 var(--mono);
+}
+.crop-study figcaption span {
+  display: block;
+  white-space: normal;
+}
+.crop-study .underlined {
+  min-height: 44px;
+}
+.crop-question .text-action {
+  margin-top: 12px;
+}
+.crop-question [role="status"]:focus-visible {
+  outline-offset: 5px;
+}
+@media (max-width: 820px) {
+  .crop-question {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crop-study {
+    min-height: 150px;
+  }
+}
+@media (max-width: 470px) {
+  .crop-study figcaption {
+    font-size: 12px;
+  }
+}
+
+.width-study {
+  padding: clamp(12px, 2vw, 28px) 0;
+}
+.width-study .explain {
+  max-width: 85ch;
+}
+.width-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 30px);
+  margin-block: 22px;
+}
+.width-strip figure {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.width-detail {
+  position: relative;
+}
+.spotlight .width-detail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 5%;
+  aspect-ratio: 1;
+  outline: 1px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0c1014;
+}
+.best-error {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 740px) {
+  .width-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .width-study .segments {
+    flex-wrap: wrap;
+  }
+  .width-strip figcaption {
+    font-size: 12px;
+  }
+}

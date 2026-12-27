@@ -9,6 +9,7 @@ type Props = {
   butterfly: boolean
   hero?: boolean
   motion: boolean
+  subject?: string
   packed?: boolean
   payload?: number
 }
@@ -20,6 +21,7 @@ export function Sculpture({
   butterfly,
   hero = false,
   motion,
+  subject,
   packed = false,
   payload,
 }: Props) {
@@ -97,13 +99,15 @@ export function Sculpture({
       data-render={engine}
     >
       <span class="sr-only" id={description}>
-        {hero
-          ? 'A luminous blue butterfly hangs in darkness. Its right wing scatters into individual pixels.'
-          : packed
-            ? 'The photograph has folded into a sphere of pixels. Smaller packets produce smaller cores.'
-            : butterfly
-              ? 'A blue butterfly floats above a pool of light.'
-              : 'Your photograph floats above a pool of light.'}{' '}
+        {subject
+          ? `${subject} ${packed ? 'has folded into a sphere sized by the packet.' : 'floats above a pool of light.'}`
+          : hero
+            ? 'A luminous blue butterfly hangs in darkness. Its right wing scatters into individual pixels.'
+            : packed
+              ? 'The photograph has folded into a sphere of pixels. Smaller packets produce smaller cores.'
+              : butterfly
+                ? 'A blue butterfly floats above a pool of light.'
+                : 'Your photograph floats above a pool of light.'}{' '}
         Drag or use the arrow keys to rotate. Home returns to the starting angle.
       </span>
       <div class="glow" aria-hidden="true" />

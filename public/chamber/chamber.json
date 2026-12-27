@@ -1,0 +1,381 @@
+{
+  "version": 1,
+  "modelsManifestSha256": "4bb7337b6cbadd82875873c6e0390a54da0654f6ae48e1a01ed985b45c962e05",
+  "original": {
+    "file": "tabby.jpg",
+    "bytes": 3096348,
+    "sha256": "d6f36b258f75379aa55ccbc76494d13c4bfb7ad3324332820477b3d671776c48"
+  },
+  "crop": [
+    0,
+    0,
+    2656,
+    1992
+  ],
+  "items": [
+    {
+      "id": "tabby",
+      "source": {
+        "file": "tabby.png",
+        "bytes": 739556,
+        "sha256": "324debfa657dc71de629ec21e82c374cbd55740130a9dbfa42c4ca0c2bce79b9",
+        "rgbSha256": "5c3c9422f22553849b219402a1da218da97260dc56725f3fda15a3759ba390bd"
+      },
+      "stages": [
+        {
+          "width": 192,
+          "condition": {
+            "file": "tabby-192.png",
+            "bytes": 52231,
+            "sha256": "6597eef975f499c73c11fca1c675ac343a92afe9193a9cfb4651caef406b308d",
+            "rgbSha256": "0369546b69f3891b82e211d3dcece02ad5e39b48808fa31e68263a568e0d5175"
+          },
+          "inputRgb": "0369546b69f3891b82e211d3dcece02ad5e39b48808fa31e68263a568e0d5175",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "7248baf2bb6edafdf83583b405a18fd3758aacc3e3d37947f77756f19d3135ff",
+              "output": {
+                "file": "tabby-192-17.png",
+                "bytes": 727813,
+                "sha256": "013be1148f0ce40d65e18efff8e5c4c258279a8550580c812ce0344a63fe53f6",
+                "rgbSha256": "e039d3c4c1c74f50d4ee08099447479c4b26baeb1d04edd2bb552160c0671837"
+              },
+              "metrics": {
+                "mae": 6.485417872299383,
+                "psnr": 28.292126461613844,
+                "changed": 441924
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "67d8315400ee791bc5cdf75d82e1769a87cacd1cde1931b1d7c0c19a054845ca",
+              "output": {
+                "file": "tabby-192-83.png",
+                "bytes": 676502,
+                "sha256": "914a34c031a0121170de862f8908db7942c6b481c5c15dee8388d8ae0e734f84",
+                "rgbSha256": "7fbba91beca0ff3b4ee73df178baa4e3d3955011f0900269c3aa82b6f828de79"
+              },
+              "metrics": {
+                "mae": 5.917573151765047,
+                "psnr": 29.06631362582396,
+                "changed": 441912
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "ef94a5f37a8e76f5f67258494d2db9f7aea37af09cd6d10a1def16d2e976df48",
+              "output": {
+                "file": "tabby-192-241.png",
+                "bytes": 692775,
+                "sha256": "e61bdd4fa72bf8db9534c251c7365fd96156ea29fee895a3cebb15853ca8b7fb",
+                "rgbSha256": "77293e6828e4f06edc0aeb31cb155c8f60009b671846d471853718833031206c"
+              },
+              "metrics": {
+                "mae": 6.13341682339892,
+                "psnr": 28.741932805591798,
+                "changed": 441850
+              }
+            }
+          ]
+        },
+        {
+          "width": 96,
+          "condition": {
+            "file": "tabby-96.png",
+            "bytes": 14256,
+            "sha256": "18952bd7146e23b46837dbdb5ba64867813ce14ad651a6e64b21a8485ba7ee17",
+            "rgbSha256": "accd01baf075b6d74607a5a32d687f07ac2a9d4be929deb7a8f939e8d835f1b4"
+          },
+          "inputRgb": "551772716beb4492bf9507f3e5bbb57857fde9e662912f0db7c193232d9ca663",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "85e6f16aac5dae39bf8dddebcd1851e3075f75d3f5024e06e692be83c7d131d3",
+              "output": {
+                "file": "tabby-96-17.png",
+                "bytes": 728458,
+                "sha256": "537d773c819546c669bd959a49459689b18a9e7fe56868bbd4805a87c389697c",
+                "rgbSha256": "a7f1e4f905afc84dbb27467310bab85dcb095e61a21b4ae9b165855ee85a1f0d"
+              },
+              "metrics": {
+                "mae": 8.265050063898533,
+                "psnr": 26.467672111793007,
+                "changed": 442094
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "ceb1feaa34db92af245a87026b6e94f6d7a5d598613cf921e7420ce2074190b9",
+              "output": {
+                "file": "tabby-96-83.png",
+                "bytes": 640628,
+                "sha256": "f495b154ec1c2c77f0d9b6fc2c50d081f331ac3ffb59a8d5901f4ddd4d0d88cb",
+                "rgbSha256": "1b7d2e41df324393101b84f548854d32f710c5248b22f13deb15b0e197d1c232"
+              },
+              "metrics": {
+                "mae": 7.501880033516589,
+                "psnr": 27.112196720676607,
+                "changed": 442019
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "0c4d6ace2d472b9ccf62232567e82832540dab15877d1c18686402aabfcf2501",
+              "output": {
+                "file": "tabby-96-241.png",
+                "bytes": 694408,
+                "sha256": "050ded7903ffcdc27daee93ff385a16f0faa7851834c04bc01f1b8987c87424b",
+                "rgbSha256": "6a4df5a859134a1a14cc33fc5eed9710cec3a368f4c33b5281afdd3e6d0b158b"
+              },
+              "metrics": {
+                "mae": 7.967016149450232,
+                "psnr": 26.581513542034457,
+                "changed": 442053
+              }
+            }
+          ]
+        },
+        {
+          "width": 48,
+          "condition": {
+            "file": "tabby-48.png",
+            "bytes": 4008,
+            "sha256": "6bee80d8360c90b888747d9727f98190291c0b58d9fb6d29e0c1e912a15c7d57",
+            "rgbSha256": "35a8d29bd35d354faac1758980b94830a86dad0d8827179b4dfff3746dcca3a2"
+          },
+          "inputRgb": "6523fd60fc8a499bcebf4b0c7e1e38f7cdb4a05e4a2b0b3e56b63c2e153502ea",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "0baba3826edcaeb6bc79c1dc20d5dd6c2d88df53ed1048b4be2b7c6ed7e0ca99",
+              "output": {
+                "file": "tabby-48-17.png",
+                "bytes": 775558,
+                "sha256": "b7bbcb615bd5c79ea10e1357737bee81f47226caec88cb5d0b8d851b0d4f8dff",
+                "rgbSha256": "a1165fd2a07a9da05e9e01a918bf8af974600f31a6b4628c90f5c6569988f121"
+              },
+              "metrics": {
+                "mae": 12.241573380835263,
+                "psnr": 23.11442977244454,
+                "changed": 442258
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "87a0ce755d8cad4c0f3c4a7a0e42a7fefee389f62846baa7efdaa551ab9a817a",
+              "output": {
+                "file": "tabby-48-83.png",
+                "bytes": 703565,
+                "sha256": "5c51226fb2a6f2b43883f04110b379a3e84ef2c79d9c4b44015f116417ec6ef2",
+                "rgbSha256": "c57a42e0c7bc3b059da3a0d6067c237561f528119238dffaa65135b2365e2fe9"
+              },
+              "metrics": {
+                "mae": 11.396598156587578,
+                "psnr": 23.593669807616756,
+                "changed": 442192
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "a8c5f99f65c84c0e7f7f034c5865b8570f6e3ca40e278fef8d573ee14ffefadb",
+              "output": {
+                "file": "tabby-48-241.png",
+                "bytes": 738476,
+                "sha256": "78d926aa1244ae2f8b526bcab03788a7f3d44a6a94fd2c38b469313ffdd5375a",
+                "rgbSha256": "f7c2e9cd733d00ca513aa04ba63f69eb5adfcfc3563dc6549ca1c670e19b9094"
+              },
+              "metrics": {
+                "mae": 12.10050681785301,
+                "psnr": 23.050544125590633,
+                "changed": 442229
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morpho",
+      "source": {
+        "file": "reference.png",
+        "bytes": 704682,
+        "sha256": "0e6fc124a234c2754d34c63dc7b715292fef3381e8f9947948251891feed2267",
+        "rgbSha256": "40cf5067ebd3b0648c73bb2bb8eb5876ca409ffa690a2b2385d71140cd0cbb63"
+      },
+      "stages": [
+        {
+          "width": 192,
+          "condition": {
+            "file": "condition.png",
+            "bytes": 51195,
+            "sha256": "3574b58853513180afb72d443f87f7b50a7360ea4d96073bce9d459c4a0915ec",
+            "rgbSha256": "0dcfb7c6e84306f911196eabf0f69ded99485c450c4cc660f1926de5969235a2"
+          },
+          "inputRgb": "0dcfb7c6e84306f911196eabf0f69ded99485c450c4cc660f1926de5969235a2",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "b0cd4dc33b870fc2f9bc1421e40bd65e40b87c3e02d8ed25c6f1c9c527194e0a",
+              "output": {
+                "file": "seed-17.png",
+                "bytes": 761868,
+                "sha256": "0dc5f6a52e16dfa0e1d0e0b7ba4e4956434510018750da5d5f685027b4436ca1",
+                "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
+              },
+              "metrics": {
+                "mae": 7.341706452546297,
+                "psnr": 25.963011503105946,
+                "changed": 441499
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "813d2fda8cf7bd4cddec8909210b7d64e805fd26900b0efc83a5de0003a4cf91",
+              "output": {
+                "file": "seed-83.png",
+                "bytes": 719235,
+                "sha256": "aa80f7e20a8a889730913ecd80257b7a662953671163f958048be2dbadfd6da5",
+                "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
+              },
+              "metrics": {
+                "mae": 6.774071210696373,
+                "psnr": 26.797703109094968,
+                "changed": 441599
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "69d7438430490f202bfda448bf2e06c8381920a5d882627ff8857cf3605f6425",
+              "output": {
+                "file": "seed-241.png",
+                "bytes": 747730,
+                "sha256": "c50ba7d41d12f333856d56079a105bede6f2e6dc60fa054d9991ade8fe952b5d",
+                "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
+              },
+              "metrics": {
+                "mae": 7.257578155140818,
+                "psnr": 26.188259707266187,
+                "changed": 441882
+              }
+            }
+          ]
+        },
+        {
+          "width": 96,
+          "condition": {
+            "file": "morpho-96.png",
+            "bytes": 14435,
+            "sha256": "3496763ef0a0e2d11d2f33d092716665fb370c06dc22121dfec236bf7b6450a7",
+            "rgbSha256": "b5e278893ad60ab5b8c8319d8a94ca868d0202e075f9dda149296e3c285bfa32"
+          },
+          "inputRgb": "532768760876d96af7eda5d937d0d7a533eb02ce8534d18d6a5f417aa7984612",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "5b73754a5ed451378f0afaeec65a0a5d3ad607a21773fe406af921a3888e651c",
+              "output": {
+                "file": "morpho-96-17.png",
+                "bytes": 771850,
+                "sha256": "3a272400de53b858bf56ad8faf74085d8328ff70662e96e5b4a5d785307ef60b",
+                "rgbSha256": "bd0bce67b8240039fa56f8ab222bb4d7d9c16f5db822d43f39c888eb64a11907"
+              },
+              "metrics": {
+                "mae": 8.926365228346837,
+                "psnr": 24.360518126204802,
+                "changed": 441931
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "da1a63fac9ddbb971052d6ed084f6607659615cc7f8d48bfbc9ce216a44cfd0a",
+              "output": {
+                "file": "morpho-96-83.png",
+                "bytes": 677504,
+                "sha256": "ba4271162b8f98bb3c832f8f78e4840ef13da1e72efa0f14b1f1c2e01abcd5fa",
+                "rgbSha256": "a1664ab8f4691e1ff7e24be8b27424a0cabd0db98f3dc4b50f655ef7e9a0ca9e"
+              },
+              "metrics": {
+                "mae": 7.768646616994599,
+                "psnr": 25.45896522623238,
+                "changed": 442034
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "31d8fb2ad24235ad2d54a49fb8f3512426e3f9d73b214c9181200d03dc12e10a",
+              "output": {
+                "file": "morpho-96-241.png",
+                "bytes": 766766,
+                "sha256": "1955c6d12cdb69e01ce27569d272b849a030a664113272e02022aec26b41d960",
+                "rgbSha256": "a5dc58b3800046b4f768946fb4993052a680d61e6be3a1cf4dd20b04120c8d9d"
+              },
+              "metrics": {
+                "mae": 8.675250771604938,
+                "psnr": 24.874179925199947,
+                "changed": 442080
+              }
+            }
+          ]
+        },
+        {
+          "width": 48,
+          "condition": {
+            "file": "morpho-48.png",
+            "bytes": 4137,
+            "sha256": "9c6a53f069836a20908d34e7bd38fff5d8d01700d6b8f33c186a075e8585832e",
+            "rgbSha256": "baac6eac47c6170d0ca207c3ccb81d8ad4eaba8c508df8b410cfb942127c09cf"
+          },
+          "inputRgb": "a076f5466f6776dd825774220a0fd57f8d8ad53d63bdf20947c1150f33cd9fd9",
+          "samples": [
+            {
+              "seed": 17,
+              "wire": "9f62554e37f902124baab3f33a829d05405ab75af9d8a5bfba505da6089c5f6c",
+              "output": {
+                "file": "morpho-48-17.png",
+                "bytes": 807897,
+                "sha256": "782ee35db192f52d976bde0d494431f35772b596902718cb96d4256a136ee6b6",
+                "rgbSha256": "6a16d1daf383fa0f7d3c5b7e16042765b05bb862a9ba7f47c77bf4fc00d64955"
+              },
+              "metrics": {
+                "mae": 13.140845027970679,
+                "psnr": 21.210938250996257,
+                "changed": 442224
+              }
+            },
+            {
+              "seed": 83,
+              "wire": "1e855f60f1dbc861d35daee476e5477ad0d2940e88eb63e106e4abcfc5b9f998",
+              "output": {
+                "file": "morpho-48-83.png",
+                "bytes": 719842,
+                "sha256": "7ef4971cce63e6935889e8145ed85a1ed9e1bb0da3c42f08451271aa70facf16",
+                "rgbSha256": "7f6bfd9b9d7f51fe03da1c686a99e3d910410590a5cc0a305bfb49e6130a9730"
+              },
+              "metrics": {
+                "mae": 11.491639690634646,
+                "psnr": 22.441736384773584,
+                "changed": 442239
+              }
+            },
+            {
+              "seed": 241,
+              "wire": "451fd660de6518988b0f874c217cba48cfee06190677d7e0bb92123a28518d30",
+              "output": {
+                "file": "morpho-48-241.png",
+                "bytes": 774274,
+                "sha256": "8fee98060d1651bd0b8627116b6f9f064271b9c219bb43560e168c926885a0e1",
+                "rgbSha256": "42f196aff27a1c2b82ffa191780293b0cc6ddc099e8fd5210a45dd1429039af3"
+              },
+              "metrics": {
+                "mae": 12.14588005160108,
+                "psnr": 22.063968597931826,
+                "changed": 442208
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

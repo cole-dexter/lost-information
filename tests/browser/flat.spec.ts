@@ -1,10 +1,14 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { PNG } from 'pngjs'
+import gallery from '../../public/arena/images.json' with { type: 'json' }
+import collection from '../../public/collection/images.json' with { type: 'json' }
+import { arenaScene, compare, imageMatch } from '../../src/arena/frontier.ts'
+import { parseImages } from '../../src/arena/records.ts'
+import { parseCollection } from '../../src/collection.ts'
+import { project } from '../../src/wings/volume.ts'
 import { button, drag, expect, image, link, noOverflow, packet, test } from './fixtures.ts'
 
-test('a single touch drags the turntable, divider, detail locator and quality slider', async ({
-  page,
-}) => {
+async function gesturesFor(page: Page) {
   const gestures = await page.context().newCDPSession(page)
   async function swipe(target: Locator, from: number, to: number, vertical = false) {
     await target.scrollIntoViewIfNeeded()
@@ -21,6 +25,13 @@ test('a single touch drags the turntable, divider, detail locator and quality sl
     }
     await gestures.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
+  return swipe
+}
+
+test('a single touch drags the turntable, divider, detail locator and quality slider', async ({
+  page,
+}) => {
+  const swipe = await gesturesFor(page)
   await page.goto('/')
   const turn = page.getByRole('slider', { name: 'Rotate sculpture' })
   await swipe(turn, 0.25, 0.75)
@@ -166,5 +177,77 @@ test('thin imports preserve RGB, touch targets and equal spacing in both image p
     await button(page, 'Use divider').tap()
     await button(page, 'Restore butterfly').tap()
     await packet(page, 6110)
+  }
+})
+
+test('touch can pick projected points, rotate diagrams and still scroll vertically', async ({
+  page,
+}) => {
+  const swipe = await gesturesFor(page)
+  await page.setViewportSize({ width: 390, height: 660 })
+  await page.goto('/#arena')
+  await expect(image(page, 'JPEG Q29')).toBeVisible()
+  const orbit = page.locator('.orbit-input')
+  const scene = arenaScene(
+    compare(imageMatch(parseImages(gallery, parseCollection(collection)), false), null),
+    3,
+  )
+  const dot = scene.dots.find((d) => d.key === 0)
+  if (!dot) throw new Error('No JPEG Q9 point')
+  const aim = project({ yaw: scene.yaw ?? 0, pitch: scene.pitch ?? 0 })(dot.at)
+  await orbit.scrollIntoViewIfNeeded()
+  const box = await orbit.boundingBox()
+  if (!box) throw new Error('No arena')
+  const k = (scene.scale ?? 1) * Math.min(box.width * 0.385, box.height * 0.557)
+  await orbit.tap({ position: { x: box.width / 2 + aim.x * k, y: box.height / 2 + aim.y * k } })
+  await expect(image(page, 'JPEG Q9')).toBeVisible()
+  for (const room of ['thought', 'limits', 'arena']) {
+    await page.goto(`/#${room}`)
+    await swipe(orbit, 0.3, 0.65)
+    await expect(orbit).not.toHaveAttribute('aria-valuenow', '0')
+    await button(page, 'Reset view').tap()
+    await expect(orbit).toHaveAttribute('aria-valuenow', '0')
+    await orbit.scrollIntoViewIfNeeded()
+    const start = await page.evaluate(() => scrollY)
+    await swipe(orbit, 0.83, 0.21, true)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 15)
+    await expect(orbit).toHaveAttribute('aria-valuenow', '0')
+    await noOverflow(page)
+  }
+  await page.goto('/#chamber')
+  await expect(image(page, 'Seed 83')).toBeVisible()
+  await swipe(page.getByRole('slider', { name: 'Retained width' }), 0.95, 0.04)
+  await expect(page.getByRole('slider', { name: 'Retained width' })).toHaveValue('0')
+  await button(page, 'Sculpture').tap()
+  await expect(page.locator('.sculpture')).toHaveAttribute('data-render', 'flat')
+  const turn = page.getByRole('slider', { name: 'Rotate sculpture' })
+  await swipe(turn, 0.31, 0.68)
+  await expect(turn).not.toHaveAttribute('aria-valuenow', '0')
+  await button(page, 'Eye light').tap()
+  await expect(image(page, 'Seed 83')).toBeVisible()
+  await noOverflow(page)
+})
+
+test('each extended room fits a narrow phone, landscape display and portrait tablet', async ({
+  page,
+}) => {
+  for (const [room, ready] of [
+    ['thought', '.receipt'],
+    ['limits', '.distribution-plot'],
+    ['arena', '.arena-inspect'],
+    ['chamber', '.crop-question figure'],
+  ] as const) {
+    await page.goto(`/#${room}`)
+    await expect(page.locator(ready).first()).toBeVisible()
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [844, 390],
+      [820, 1180],
+      [1024, 768],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await noOverflow(page)
+    }
   }
 })

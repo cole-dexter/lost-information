@@ -160,7 +160,7 @@ export function ImageExhibit({ mode, original, local, onLocal, motion }: Props) 
     <main id="main" class="station image-station">
       <div class="station-intro">
         <div class="eyebrow">
-          <span>{num(number + 1)} / 05</span>
+          <span>{num(number + 1)} / 09</span>
           <span class="line" />
           {chapter.name}
         </div>

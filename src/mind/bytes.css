@@ -1,0 +1,93 @@
+.tokens {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 3px;
+  border: 0;
+  max-width: 100%;
+}
+.tokens button {
+  width: 26px;
+  height: 37px;
+  font: 400 17px / 1 var(--mono);
+  position: relative;
+  border-radius: 4px;
+  color: #cfdfed;
+  border: 1px solid #aac9e225;
+  overflow: hidden;
+  background: #aecffa06;
+}
+.tokens button::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--surprise);
+  background: linear-gradient(to top, #a2d5ff1a, #a2d5ff40);
+  z-index: -1;
+  border-top: 1px solid #b6dcfc60;
+}
+.tokens .hex-token {
+  font-size: 13px;
+  color: var(--amber);
+}
+.tokens button[aria-pressed="true"] {
+  background: #b8e4fa;
+  color: #03111a;
+  border-color: #cdecff;
+  box-shadow: 0 0 22px #69c4ff34;
+}
+.tokens button:hover {
+  border-color: #9bd5fa;
+}
+.tokens .end-token {
+  border: 1px dashed #87a9be;
+}
+.writing {
+  display: grid;
+  gap: 12px;
+  color: var(--sub);
+  margin-top: 30px;
+}
+.writing textarea {
+  width: 100%;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+  padding: 14px 16px;
+  border-radius: 7px;
+  border: var(--line);
+  background: #09131e;
+  resize: vertical;
+  min-height: 8em;
+}
+.draft-length {
+  font-size: 14px;
+  color: var(--sub);
+  margin-block: 12px 22px;
+}
+.receipt > .room-actions {
+  margin-top: 8px;
+}
+.receipt .annotation {
+  margin-top: 5px;
+}
+@media (pointer: coarse) {
+  .tokens button {
+    width: 30px;
+    height: 42px;
+  }
+}
+
+.experiment-panel {
+  margin-top: 34px;
+  padding: clamp(16px, 2.5vw, 36px);
+  border-left: 1px solid #b3dff873;
+  background: linear-gradient(110deg, #263b4e56, transparent 85%);
+}
+.experiment-panel > .text-action,
+.noise-experiment {
+  margin-top: 14px;
+}
+.experiment-panel > p {
+  max-width: 65ch;
+}

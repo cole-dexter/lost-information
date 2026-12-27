@@ -2,11 +2,14 @@
 
 import argparse
 import hashlib
+import json
 import shutil
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+COLLECTION_SHA = "4bb7337b6cbadd82875873c6e0390a54da0654f6ae48e1a01ed985b45c962e05"
+REPLICATION_SHA = "75d477bca451b00d6d538427c6004a0480888817b2729933455244340197d1da"
 HF_REV = "0b55ddf931a8e3a1b426b3a50ddcf325ff84f668"
 HF_ID = "CompVis/ldm-super-resolution-4x-openimages"
 URLS = {
@@ -40,6 +43,29 @@ FILES = {
 def sha256(path):
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def read_replication(path):
+    """Optional independent CPU measurements, including a sample for display only."""
+    if path is None:
+        return None
+    if path.stat().st_size > 8192:
+        raise ValueError("Oversized CPU comparison")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != REPLICATION_SHA:
+        raise ValueError("Unknown CPU comparison")
+    return json.loads(raw)
+
+
+def comparison_target(display, packet, replication):
+    """Choose the exact output digest before inference. Never try successive targets."""
+    if replication is None:
+        return display
+    row = replication.get(display["file"])
+    if (not row or row["packetSha256"] != hashlib.sha256(packet).hexdigest()
+            or row["display"] != display):
+        raise ValueError("Unknown packet or display for this comparison")
+    return row["measured"]
 
 
 def verify(cache, group, fetch=False):

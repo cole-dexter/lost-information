@@ -13,7 +13,8 @@ jobs:
     # Keep the proposed test job on this repository's branches.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Keep the high-DPI WebKit phone and tablet tours on the same runner.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,9 +26,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node_modules/.bin/playwright install --with-deps chromium firefox webkit
       - run: npm run verify
+      - run: npm run check:offline -- chromium
       - run: node tools/package.mjs
       - name: Check generated credits and measurements
         run: |
           node tools/notices.mjs
           npm run measure
-          git diff --exit-code -- public/credits.txt docs/measurements.json
+          npm run measure:arena
+          npm run measure:limits
+          git diff --exit-code -- public/credits.txt public/arena docs/measurements.json docs/trials.json

@@ -29,7 +29,7 @@ export const chapters = [
     name: 'Generative',
     title: 'Possible wings',
     tag: 'Diffusion',
-    intro: 'Give a model one thumbnail and compare three possible originals.',
+    intro: 'Compare three reconstructions made from one thumbnail.',
   },
   {
     id: 'language',
@@ -40,8 +40,37 @@ export const chapters = [
   },
 ] as const
 export type Chapter = (typeof chapters)[number]['id']
-export type Route = 'foyer' | Chapter
-export const routes: Route[] = ['foyer', ...chapters.map((c) => c.id)]
+export const wings = [
+  {
+    id: 'chamber',
+    name: 'Chamber',
+    title: 'The Reconstruction Chamber',
+    intro: 'Take detail away. Compare two guesses before revealing the original.',
+  },
+  {
+    id: 'arena',
+    name: 'Arena',
+    title: 'The Compression Arena',
+    intro: 'Weigh the cost of sending a picture, a voice or a sentence.',
+  },
+  {
+    id: 'thought',
+    name: 'Thought',
+    title: 'The Anatomy of a Thought',
+    intro: 'Trace a byte through a live transformer and into a lossless message.',
+  },
+  {
+    id: 'limits',
+    name: 'Limits',
+    title: 'The Limits of Intelligence',
+    intro: 'Dissolve a pattern into noise and test four ways to predict it.',
+  },
+] as const
+export type Wing = (typeof wings)[number]['id']
+export type Route = 'foyer' | Chapter | Wing
+export const rooms = [...chapters, ...wings]
+export const routes: Route[] = ['foyer', ...rooms.map((c) => c.id)]
+export const inWing = (route: Route): route is Wing => wings.some((room) => room.id === route)
 export const name = 'The Museum of Lost Information'
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const num = (n: number) => String(n).padStart(2, '0')
@@ -159,13 +188,21 @@ export function Modal({
   )
 }
 
-export function Alert({ message, retry }: { message: string; retry?: () => void }) {
+export function Alert({
+  message,
+  retry,
+  action = 'Try again',
+}: {
+  message: string
+  retry?: () => void
+  action?: string
+}) {
   return (
     <div class="alert" role="alert">
       {message}{' '}
       {retry && (
         <button type="button" class="text-action" onClick={retry}>
-          Try again
+          {action}
         </button>
       )}
     </div>

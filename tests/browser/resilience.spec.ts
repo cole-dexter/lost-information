@@ -50,6 +50,9 @@ test('offline is opt-in, all experiments reload without a network and removal is
   await button(page, 'Your text').click()
   await page.getByRole('textbox').fill('Never cache this text')
   await button(page, 'Field notes').click()
+  const expected = Number(await page.locator('meta[name=museum-bytes]').getAttribute('content'))
+  expect(expected).toBeGreaterThan(0)
+  await expect(page.locator('.offline-note')).toContainText(`${expected.toLocaleString('en-US')} B`)
   await button(page, 'Save offline').click()
   await expect(button(page, 'Remove offline copy')).toBeEnabled({ timeout: 60_000 })
   await expect
@@ -64,14 +67,21 @@ test('offline is opt-in, all experiments reload without a network and removal is
   expect(urls.some((url) => url.includes('seed-241.png'))).toBe(true)
   expect(urls.some((url) => url.includes('predictor.bin'))).toBe(true)
   expect(urls.some((url) => url.includes('mozjpeg_enc'))).toBe(true)
+  expect(urls.some((url) => url.includes('transformer.bin'))).toBe(true)
+  expect(urls.some((url) => url.endsWith('.mec'))).toBe(true)
+  expect(urls.some((url) => url.includes('tabby-192-241.png'))).toBe(true)
+  expect(urls.some((url) => /\.(?:safetensors|pt|pth|ckpt|onnx|map)$/.test(url))).toBe(false)
   expect(
     urls.every((url) => new URL(url).search === '' && url.startsWith('http://127.0.0.1:4321/')),
   ).toBe(true)
-  // Simulate an eviction while the service worker remains registered.
+  // Simulate eviction and corruption while the service worker remains registered.
   await button(page, 'Close').click()
   const removed = await page.evaluate(async () => {
     const key = (await caches.keys()).find((k) => k.startsWith('lost-info-v1-'))
-    return key && (await caches.open(key)).delete('/collection/seed-241.png')
+    if (!key) return false
+    const cache = await caches.open(key)
+    await cache.put('/mind/transformer.bin', new Response(new Uint8Array(56396)))
+    return cache.delete('/collection/seed-241.png')
   })
   expect(removed).toBe(true)
   await button(page, 'Field notes').click()
@@ -82,7 +92,7 @@ test('offline is opt-in, all experiments reload without a network and removal is
   })
   await button(page, 'Save offline').click()
   await expect(button(page, 'Remove offline copy')).toBeEnabled()
-  expect(repaired).toEqual(['/collection/seed-241.png'])
+  expect(repaired.sort()).toEqual(['/collection/seed-241.png', '/mind/transformer.bin'])
   await context.setOffline(true)
   await page.reload()
   await packet(page, 45)
@@ -99,6 +109,31 @@ test('offline is opt-in, all experiments reload without a network and removal is
   }
   await button(page, '241').click()
   await expect(image(page, 'Seed 241')).toBeVisible()
+  // Reload each new entry point as well as its lazy dependencies while disconnected.
+  for (const room of ['chamber', 'arena', 'thought', 'limits']) {
+    await page.goto(`/#${room}`)
+    await page.reload()
+    if (room === 'chamber') {
+      await button(page, 'Reveal original').click()
+      await expect(image(page, 'Original')).toBeVisible()
+    } else if (room === 'arena') {
+      await expect(image(page, 'JPEG Q29')).toBeVisible()
+      await button(page, 'Audio').click()
+      await expect(page.locator('.transport')).toBeVisible()
+      await button(page, 'Text').click()
+      await expect(page.locator('.receipt')).toContainText('verified')
+    } else if (room === 'thought') {
+      await expect(page.locator('.glyph-info')).toContainText('Byte 26')
+      await button(page, 'Try your own').click()
+      await page.getByRole('textbox').fill('Offline 🐈')
+      await button(page, 'Use this text').click()
+      await expect(page.locator('.receipt')).toContainText('12 B verified')
+    } else {
+      await button(page, 'Secure random').click()
+      await expect(page.locator('.specimen-string')).toContainText('Secure draw')
+      await expect(page.getByText('All 32 packets matched their inputs')).toBeVisible()
+    }
+  }
   await context.setOffline(false)
   await button(page, 'Field notes').click()
   await button(page, 'Remove offline copy').click()

@@ -42,22 +42,22 @@ export default defineConfig({
     },
     {
       name: 'iphone',
-      testMatch: '**/tour.spec.ts',
+      testMatch: '**/{tour,wings,parity}.spec.ts',
       use: { ...touch, viewport: phone, deviceScaleFactor: 3 },
     },
     {
       name: 'ipad',
-      testMatch: '**/tour.spec.ts',
+      testMatch: '**/{tour,wings,parity}.spec.ts',
       use: { ...touch, viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2 },
     },
     {
       name: 'firefox',
-      testMatch: '**/tour.spec.ts',
+      testMatch: '**/{tour,wings,parity}.spec.ts',
       use: { browserName: 'firefox', viewport: { width: 1366, height: 768 } },
     },
     {
       name: 'flat',
-      testMatch: '**/flat.spec.ts',
+      testMatch: '**/{flat,wings}.spec.ts',
       use: {
         browserName: 'chromium',
         viewport: phone,

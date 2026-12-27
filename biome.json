@@ -5,6 +5,7 @@
     "includes": [
       "src/**",
       "tests/**",
+      "!tests/fixtures",
       "*.ts",
       "tools/*.mjs",
       "tools/*.ts",

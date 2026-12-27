@@ -1,0 +1,20 @@
+{
+  "format": "MTF1",
+  "name": "Museum Byte Transformer",
+  "license": "CC0-1.0",
+  "parameters": 42528,
+  "bytes": 56396,
+  "sha256": "d7498308a47a58eb60a10dfbf9faff406a4ffb527adcd7d72783882d81e88313",
+  "seed": 1843,
+  "width": 32,
+  "heads": 4,
+  "depth": 3,
+  "ff": 64,
+  "window": 48,
+  "epochs": 24,
+  "batch": 64,
+  "corpusBytes": 329648,
+  "corpusSha256": "5627d609c7e1d95dfe699b416d4f8144b456de44ca3d28d1dbc58318eef6d949",
+  "torch": "2.13.0+cpu",
+  "numpy": "1.26.4"
+}

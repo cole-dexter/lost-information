@@ -1,0 +1,532 @@
+{
+  "revisions": {
+    "before": "eb4132530ca0fc487585926641fac25ed318b35a",
+    "after": "f05d0fcff424d7856d552468a828488ff32de367"
+  },
+  "browser": "Chromium 161.0.8219.4",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "node": "v24.22.3",
+  "dpr": 1,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "runs": [
+    {
+      "pair": 1,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 1197,
+        "firstContentfulPaintMs": 532,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6017,
+        "renders": 70,
+        "rendersPerSecond": 11.6,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    },
+    {
+      "pair": 1,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 1035,
+        "firstContentfulPaintMs": 336,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6139,
+        "renders": 76,
+        "rendersPerSecond": 12.4,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1342,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1586,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3501,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 1079,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3501,
+        "renders": 68,
+        "rendersPerSecond": 19.4,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 2023,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3500,
+        "renders": 68,
+        "rendersPerSecond": 19.4,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 2,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 1185,
+        "firstContentfulPaintMs": 380,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6118,
+        "renders": 67,
+        "rendersPerSecond": 11,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1020,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1159,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3502,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 1079,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3501,
+        "renders": 59,
+        "rendersPerSecond": 16.9,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 2568,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3518,
+        "renders": 67,
+        "rendersPerSecond": 19,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 2,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 1696,
+        "firstContentfulPaintMs": 404,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6155,
+        "renders": 76,
+        "rendersPerSecond": 12.3,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    },
+    {
+      "pair": 3,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 1116,
+        "firstContentfulPaintMs": 312,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6010,
+        "renders": 73,
+        "rendersPerSecond": 12.1,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    },
+    {
+      "pair": 3,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 2609,
+        "firstContentfulPaintMs": 648,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6035,
+        "renders": 78,
+        "rendersPerSecond": 12.9,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1240,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1413,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3500,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 1137,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3590,
+        "renders": 65,
+        "rendersPerSecond": 18.1,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 1491,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3500,
+        "renders": 69,
+        "rendersPerSecond": 19.7,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 4,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 1105,
+        "firstContentfulPaintMs": 556,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6036,
+        "renders": 72,
+        "rendersPerSecond": 11.9,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1279,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1781,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3500,
+        "renders": 69,
+        "rendersPerSecond": 19.7,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 935,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3506,
+        "renders": 68,
+        "rendersPerSecond": 19.4,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 1992,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3530,
+        "renders": 70,
+        "rendersPerSecond": 19.8,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 4,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 933,
+        "firstContentfulPaintMs": 272,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6025,
+        "renders": 80,
+        "rendersPerSecond": 13.3,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    },
+    {
+      "pair": 5,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 1007,
+        "firstContentfulPaintMs": 460,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6190,
+        "renders": 71,
+        "rendersPerSecond": 11.5,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    },
+    {
+      "pair": 5,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 797,
+        "firstContentfulPaintMs": 420,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6066,
+        "renders": 66,
+        "rendersPerSecond": 10.9,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1195,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1527,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3502,
+        "renders": 69,
+        "rendersPerSecond": 19.7,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 1254,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3506,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 1850,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3520,
+        "renders": 69,
+        "rendersPerSecond": 19.6,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 6,
+      "edition": "after",
+      "entrance": {
+        "readyMs": 1037,
+        "firstContentfulPaintMs": 460,
+        "encodedBodyBytes": 1060084,
+        "transferBytes": 1065184,
+        "elapsedMs": 6076,
+        "renders": 77,
+        "rendersPerSecond": 12.7,
+        "buffer": [
+          647,
+          521
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 17
+      },
+      "chamber": {
+        "readyMs": 1139,
+        "encodedBodyBytes": 1697523,
+        "transferBytes": 1704423,
+        "entries": 23
+      },
+      "arena": {
+        "readyMs": 1509,
+        "encodedBodyBytes": 1545062,
+        "transferBytes": 1553462,
+        "elapsedMs": 3502,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          733,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 28
+      },
+      "thought": {
+        "readyMs": 959,
+        "encodedBodyBytes": 309123,
+        "transferBytes": 315423,
+        "elapsedMs": 3501,
+        "renders": 70,
+        "rendersPerSecond": 20,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 21
+      },
+      "limits": {
+        "readyMs": 1558,
+        "encodedBodyBytes": 338713,
+        "transferBytes": 345313,
+        "elapsedMs": 3529,
+        "renders": 70,
+        "rendersPerSecond": 19.8,
+        "buffer": [
+          722,
+          451
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 22
+      }
+    },
+    {
+      "pair": 6,
+      "edition": "before",
+      "entrance": {
+        "readyMs": 796,
+        "firstContentfulPaintMs": 384,
+        "encodedBodyBytes": 1054098,
+        "transferBytes": 1057698,
+        "elapsedMs": 6040,
+        "renders": 80,
+        "rendersPerSecond": 13.2,
+        "buffer": [
+          647,
+          519
+        ],
+        "pausedRendersInOneSecond": 0,
+        "entries": 12
+      }
+    }
+  ]
+}

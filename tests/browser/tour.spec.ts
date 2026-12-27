@@ -14,7 +14,7 @@ test('tour, direct jumps, drawers and motion preferences', async ({ page, hasTou
   await expect(page.getByRole('dialog', { name: 'Exhibits' })).toBeVisible()
   await expect(
     page.getByRole('navigation', { name: 'All exhibits' }).getByRole('link'),
-  ).toHaveCount(5)
+  ).toHaveCount(9)
   await activate(button(page, 'Close'))
   await activate(link(page, 'Begin the tour'))
   await expect(page.locator('h1')).toHaveText('A perfect copy')

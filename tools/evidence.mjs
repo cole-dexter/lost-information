@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { preview } from 'vite'
+import { measureRooms, rooms } from './visit.mjs'
 
 const base = 'http://127.0.0.1:4322'
 const out = new URL('../docs/screens/', import.meta.url)
@@ -168,6 +169,7 @@ async function measure(browser) {
     ...start,
     ...frames,
     pausedRendersInOneSecond: paused,
+    rooms: await measureRooms({ browser, base, open, desktop }),
   }
   console.log(result)
   await writeFile(
@@ -198,7 +200,9 @@ try {
     ])
     await capture(browser, 'generative', phone, 'detail')
     await capture(browser, 'language', desktop, 'language')
-    await capture(await engine(true), 'foyer', { width: 1280, height: 800 }, 'fallback', [], true)
+    const flat = await engine(true)
+    await capture(flat, 'foyer', { width: 1280, height: 800 }, 'fallback', [], true)
+    await rooms({ browser, flat, desktop, phone, tablet, base, out, open })
   }
   if (errors.length) throw new Error(errors.join('\n'))
 } finally {

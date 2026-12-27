@@ -8,7 +8,7 @@ import struct
 from pathlib import Path
 
 from images import SEEDS, configure, decode_packet, generate_packet, load_codec, load_pipeline, torch
-from models import CODECS, ROOT, verify
+from models import (CODECS, COLLECTION_SHA, ROOT, comparison_target, read_replication, verify)
 
 COLLECTION = ROOT / "public" / "collection"
 
@@ -50,12 +50,17 @@ def identify(data, manifest):
 
 @torch.inference_mode()
 def replay(args):
-    manifest = json.loads((COLLECTION / "images.json").read_text())
+    raw = (COLLECTION / "images.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != COLLECTION_SHA:
+        raise ValueError("Unexpected collection manifest")
+    manifest = json.loads(raw)
+    comparison = read_replication(args.compare_to)
     configure()
     pipe = None
     verified = False
     for data in packets(args, manifest):
-        kind, index, expected = identify(data, manifest)
+        kind, index, display = identify(data, manifest)
+        expected = comparison_target(display, data, comparison)
         if kind == "codec":
             if not verified:
                 verify(args.cache, "codec")
@@ -72,14 +77,17 @@ def replay(args):
         image.save(buffer, format="PNG", compress_level=9)
         png = buffer.getvalue()
         rgb_hash = hashlib.sha256(image.tobytes()).hexdigest()
+        print(file, len(data), "packet bytes. RGB SHA-256", rgb_hash)
+        if expected["rgbSha256"] != rgb_hash or not matches(png, expected):
+            raise ValueError("Result differs from the selected record. Check CPU and library versions.")
         if args.out:
             args.out.mkdir(parents=True, exist_ok=True)
             with (args.out / file).open("xb") as dest:
                 dest.write(png)
-        print(file, len(data), "packet bytes. RGB SHA-256", rgb_hash)
-        if expected["rgbSha256"] != rgb_hash or not matches(png, expected):
-            raise ValueError("Result differs from the curated run. Check CPU and library versions.")
-        print("Exact RGB and PNG match.")
+        if expected == display:
+            print("Exact RGB and PNG match to the exhibit.")
+        else:
+            print("Exact RGB and PNG match to the Xeon 8370C run. The exhibit pixels differ.")
 
 
 if __name__ == "__main__":
@@ -88,6 +96,8 @@ if __name__ == "__main__":
     parser.add_argument("--check-all", action="store_true", help="Replay the entire pinned set")
     parser.add_argument("--cache", type=Path, default=ROOT / ".models")
     parser.add_argument("--out", type=Path, help="Also save decoded PNGs here without overwriting")
+    parser.add_argument("--compare-to", type=Path,
+                        help="Check against the pinned second run in docs/xeon-8370c.json")
     args = parser.parse_args()
     if args.check_all == bool(args.packets):
         parser.error("Specify either --check-all or one or more packet paths")

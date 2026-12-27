@@ -2,6 +2,7 @@ import * as v from 'valibot'
 import { decodePhoto } from './codec/import.ts'
 import { type Bytes, measure, packSeed, type Raster, type Result, readMif } from './codec/pixels.ts'
 import { MODEL_BYTES, predictor } from './codec/predictor.ts'
+import { COLLECTION_SHA, checkPixels, LANGUAGE_SHA, publicFile } from './integrity.ts'
 
 export const ORIGINAL = {
   file: 'morpho.jpg',
@@ -138,31 +139,15 @@ export function parseLanguage(raw: unknown) {
   return v.parse(language, raw)
 }
 
-async function assertHash(bytes: Bytes, expected: string) {
-  if (!globalThis.crypto?.subtle) return // Local non-secure origins can still run the exhibits.
-  const hash = await crypto.subtle.digest('SHA-256', bytes)
-  const actual = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
-  if (actual !== expected) throw new Error('The collection file failed its integrity check.')
-}
-
-async function asset(key: string) {
-  const res = await fetch(`/collection/${key}`)
-  if (!res.ok) throw new Error('This collection file is unavailable. Reconnect and try again.')
-  return res
-}
-
 export async function readBytes(entry: RecordFile) {
-  const bytes = new Uint8Array(await (await asset(entry.file)).arrayBuffer())
-  if (bytes.length !== entry.bytes) throw new Error('Incomplete collection file.')
-  await assertHash(bytes, entry.sha256)
-  return bytes
+  return publicFile(`/collection/${entry.file}`, entry.sha256, entry.bytes)
 }
 
 async function decodeAsset(entry: ImageFile, bytes: Bytes, width: number, height: number) {
   const result = await decodePhoto(new Blob([bytes], { type: 'image/png' }))
   if (result.width !== width || result.height !== height)
     throw new Error('Unexpected image dimensions.')
-  await assertHash(result.rgb, entry.rgbSha256)
+  await checkPixels(result.rgb, entry.rgbSha256)
   return result
 }
 
@@ -187,11 +172,13 @@ export function readCondition(data: Collection) {
 }
 
 export async function loadCollection() {
-  return parseCollection(await (await asset('images.json')).json())
+  const bytes = await publicFile('/collection/images.json', COLLECTION_SHA)
+  return parseCollection(JSON.parse(new TextDecoder().decode(bytes)))
 }
 
 export async function loadLanguage() {
-  const model = parseLanguage(await (await asset('language.json')).json())
+  const bytes = await publicFile('/collection/language.json', LANGUAGE_SHA)
+  const model = parseLanguage(JSON.parse(new TextDecoder().decode(bytes)))
   const weights = await readBytes({
     file: 'predictor.bin',
     bytes: model.bytes,

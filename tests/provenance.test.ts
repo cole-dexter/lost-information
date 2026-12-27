@@ -11,9 +11,35 @@ import {
   parseCollection,
   type RecordFile,
 } from '../src/collection.ts'
+import { COLLECTION_SHA, JPEG_SHA, LANGUAGE_SHA, publicFile } from '../src/integrity.ts'
 
 const dir = 'public/collection/'
 const sha = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
+test('both original records and JPEG binaries are pinned before use', async () => {
+  assert.equal(sha(readFileSync(`${dir}images.json`)), COLLECTION_SHA)
+  assert.equal(sha(readFileSync(`${dir}language.json`)), LANGUAGE_SHA)
+  for (const [part, digest] of Object.entries(JPEG_SHA)) {
+    const file = readFileSync(`node_modules/@jsquash/jpeg/codec/${part}/mozjpeg_${part}.wasm`)
+    assert.equal(sha(file), digest)
+  }
+  const original = globalThis.fetch
+  try {
+    const data = 'collection'
+    const expected = sha(Buffer.from(data))
+    globalThis.fetch = async (input, init) => {
+      assert.equal(input, '/test')
+      assert.equal(init?.mode, 'same-origin')
+      assert.equal(init?.credentials, 'omit')
+      assert.equal(init?.redirect, 'error')
+      return new Response(data)
+    }
+    assert.equal(new TextDecoder().decode(await publicFile('/test', expected)), data)
+    await assert.rejects(publicFile('/test', '0'.repeat(64)), /integrity/)
+    await assert.rejects(publicFile('/test', expected, 9), /integrity/)
+  } finally {
+    globalThis.fetch = original
+  }
+})
 const read = (record: RecordFile) => {
   const bytes = new Uint8Array(readFileSync(dir + record.file))
   assert.equal(record.bytes, bytes.length, record.file)

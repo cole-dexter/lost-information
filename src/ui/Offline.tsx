@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'preact/hooks'
-import { Icon } from './common.tsx'
+import { bytes, Icon } from './common.tsx'
 
 const script = '/worker.js'
 const prefix = 'lost-info-v1-'
+const size = Number(document.querySelector<HTMLMetaElement>('meta[name="museum-bytes"]')?.content)
 const supported = import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window
 function ours(reg: ServiceWorkerRegistration) {
   return [reg.installing, reg.waiting, reg.active].some(
@@ -13,7 +14,7 @@ function ours(reg: ServiceWorkerRegistration) {
 function complete(worker: ServiceWorker, repair = false) {
   return new Promise<boolean>((resolve) => {
     const { port1, port2 } = new MessageChannel()
-    const timeout = setTimeout(() => finish(false), repair ? 90_000 : 5_000)
+    const timeout = setTimeout(() => finish(false), repair ? 90_000 : 25_000)
     function finish(ok: boolean) {
       clearTimeout(timeout)
       port1.close()
@@ -105,7 +106,10 @@ export function Offline() {
       <p>
         {saved
           ? 'Saved on this device. Reopen this address without a connection.'
-          : 'Save this exhibition and all five experiments in this browser. Your photos and text are never included.'}
+          : `Save all nine rooms here, including the two small text models, photographs and spoken audio. The collection is ${bytes(size)} before transfer compression. It excludes your photos, text and the large model weights.`}
+      </p>
+      <p>
+        Saved copies check for updates online. Close all museum tabs to let a new edition take over.
       </p>
       <button type="button" class="text-action" disabled={busy} onClick={toggle}>
         <Icon id={saved ? 'cross' : 'offline'} />
