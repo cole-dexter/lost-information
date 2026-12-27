@@ -50,6 +50,12 @@ The local machine ran Debian GNU/Linux 13 on an Intel Xeon Platinum 8370C with a
 
 These are browser engines on Linux. The phone and tablet sizes are emulations. There was no physical iPhone, iPad, discrete GPU, speaker calibration or listening panel. The audio tests inspect PCM sent to Web Audio, position changes, suspension and cleanup. They cannot measure what a particular device or listener hears.
 
+### Rapid downloads in Chromium
+
+The [first CI run](https://github.com/cole-dexter/lost-information/actions/runs/52065726997) timed out on the eleventh download in the Arena speech test, **Save FLAC**. This is consistent with Chromium’s [ten-request limit](https://github.com/chromium/chromium/blob/161.0.8219.4/third_party/blink/renderer/core/frame/local_frame.cc#L295-L296) and [one-second burst check](https://github.com/chromium/chromium/blob/161.0.8219.4/third_party/blink/renderer/core/frame/local_frame.cc#L4017-L4031).
+
+We opened the Arena’s FLAC comparison in two fresh Chromium pages and clicked the same save button twelve times on each. Twelve clicks over 187 ms gave ten files. With a 125 ms mouse press per click, all twelve arrived over 1,677 ms. Every downloaded FLAC matched the museum packet byte for byte. The [browser test helper](../tests/browser/fixtures.ts) now uses that press duration for file controls. Both the speech and Chamber export tests passed three consecutive local runs after the change. The tests still require a real download from each click and check the contents. No browser policy, test timeout or application code changed for this adjustment.
+
 ## Offline installation and upgrade
 
 `npm run check:offline -- webkit chromium firefox` installed the copy through Field notes, checked every path, closed the local HTTP server and opened a new tab. Each browser followed the guide, reloaded each of the nine rooms without a server and removed its saved copy. The first five starting packets stayed at 1,066,779 B, 6,110 B, 18,961 B, 51,199 B and 45 B respectively.

@@ -61,9 +61,11 @@ export async function noOverflow(page: Page) {
   expect(overflow).toEqual([])
 }
 export async function saveFile(page: Page, control: string, asLink = false) {
+  // Some tours request 30 real files on one page. Use a human-length press so
+  // a fast runner stays below Chromium's burst limit of ten downloads per second.
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    (asLink ? link(page, control) : button(page, control)).click(),
+    (asLink ? link(page, control) : button(page, control)).click({ delay: 125 }),
   ])
   return { file: download.suggestedFilename(), bytes: await readFile(await download.path()) }
 }
