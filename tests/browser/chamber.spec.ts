@@ -155,6 +155,13 @@ test('every exported seed packet has only the seed and the selected, byte-identi
       expect(data.crop.errors.first).toBeGreaterThan(0)
       expect(data.shown).toEqual([241, 17])
       expect(data.model).toBe('CompVis/ldm-super-resolution-4x-openimages')
+      expect(data.runtime).toMatchObject({
+        dtype: 'float32',
+        torch: '2.13.0+cpu',
+        processor: 'Intel Xeon Platinum 8370C',
+        threads: 4,
+        interopThreads: 1,
+      })
       await button(page, 'Hide original').click()
       await page.getByRole('combobox', { name: 'Left', exact: true }).selectOption('0')
       await page.getByRole('combobox', { name: 'Right', exact: true }).selectOption('1')

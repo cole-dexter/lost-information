@@ -53,7 +53,7 @@ OUT="$(mktemp -d)"
 echo "$OUT"
 ```
 
-The [four replay tests](../tests/test_replay.py) run without downloading weights. They check the six recognized packets, reject 18 altered versions, exercise the file size limits and confirm that missing or incorrect model files fail verification offline.
+The [replay tests](../tests/test_replay.py) run without downloading weights. They check the six recognized packets, reject 18 altered versions, exercise the file size limits and confirm that missing or incorrect model files fail verification offline. They also check the two CPU records independently and verify that a failed comparison writes no output.
 
 [Direct requirements](../tools/requirements.in) include exact CPU wheels for PyTorch 2.13.0+cpu and torchvision 0.28.0+cpu. The [complete lock](../tools/requirements.txt) includes transitive hashes. To deliberately update it, edit the direct requirements and run `uv pip compile --python-version 3.12 --only-binary :all: --generate-hashes --no-header tools/requirements.in -o tools/requirements.txt`. Treat a changed runtime as a new experiment and revalidate the outputs.
 
@@ -106,6 +106,27 @@ for name in q1 q4 q7 seed-17 seed-83 seed-241; do
   cmp "$ISOLATED/decoded/$name.png" "public/collection/$name.png" || exit 1
 done
 ```
+
+### Compare two CPU runs
+
+The original learned images in rooms 03 and 07 were produced on an Intel Xeon Platinum 8573C. On an Intel Xeon Platinum 8370C, all three MIF1 files were identical to the published ones. The three decoded images [differed slightly](experiments.md#can-two-computers-disagree) even with the same software versions. The default replay still requires exact gallery bytes and reports a mismatch on this second machine. For an explicit check of the independent 8370C observation, run the following after installing the codec weights.
+
+```sh
+python tools/reconstruct.py public/collection/q1.mif public/collection/q4.mif \
+  public/collection/q7.mif --compare-to docs/xeon-8370c.json --out "$OUT/second"
+python tools/compare_decodes.py "$OUT/second" --learned-only
+```
+
+Use the same command with downloaded Arena files in place of the three paths. [The second record](xeon-8370c.json) contains hashes, lengths, difference counts and the nearest changed pixel to the center, if one exists. The script checks its pinned digest before selecting an expected output. The selected comparison requires exact agreement in both PNG and RGB SHA-256 and file length. It never retries with the other target or uses a numerical tolerance. Only a verified PNG is written. For an isolated run use an absolute path to that record.
+
+The three room 04 diffusion outputs **matched exactly on both CPUs** with the pinned runtime. After fetching both model groups, use the full check to include those packets. Each diffusion row has zero changed channels and an empty example.
+
+```sh
+python tools/reconstruct.py --check-all --compare-to docs/xeon-8370c.json --out "$OUT/all-six"
+python tools/compare_decodes.py "$OUT/all-six"
+```
+
+[The comparison script](../tools/compare_decodes.py) runs **after** inference and checks the two sets of files. It counts pixels and channels that differ, the maximum channel difference and total absolute change. It selects the nearest changed pixel to the center of the image in squared Euclidean distance, breaking ties in row order. To measure another trusted run, generate images in a new folder with `tools/images.py --codec-only` as below, check the three MIF1 files with `cmp`, then run `python tools/compare_decodes.py "$OUT/images" --learned-only --measure "$OUT/new.json"`. This creates a separate local record. It cannot authorize new outputs for the replay tool.
 
 ### Rebuild the entire collection from the source JPEG
 

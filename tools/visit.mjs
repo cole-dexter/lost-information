@@ -88,6 +88,10 @@ export async function rooms({ browser, flat, desktop, phone, tablet, base, out, 
     await picture('JPEG Q29')
     await page.locator('.volume').waitFor()
     await capture('arena')
+    await page.locator('summary').filter({ hasText: 'Can two computers disagree?' }).click()
+    await button('Find this pixel').click()
+    await button('Hide RGB').waitFor()
+    await capture('precision', page.locator('.arena-pair .explore'))
     await button('Include weights').click()
     await page.locator('summary').filter({ hasText: 'smaller packets' }).click()
     await capture(

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 import { type Raster, readMif } from '../codec/pixels.ts'
 import { REFERENCE, readImage } from '../collection.ts'
 import { Alert, bytes, fmt, save } from '../ui/common.tsx'
@@ -21,6 +21,7 @@ import { type ArenaProps, Board } from './Board.tsx'
 import { imageMatch } from './frontier.ts'
 import { imageScore, jpegFraming } from './metrics.ts'
 import { Pair } from './Pair.tsx'
+import { Precision } from './Precision.tsx'
 import { type Gallery, imageRecords } from './records.ts'
 
 type FramePair = Gallery['pairs'][number]
@@ -101,6 +102,21 @@ function PairInspection({ source, item }: { source: Raster; item: FramePair }) {
   const [paired, pair] = useState(true)
   const [diff, difference] = useState(false)
   const lens = useLens(false)
+  const images = useRef<HTMLDivElement>(null)
+  function inspect({ x, y }: { x: number; y: number }) {
+    compare('learned')
+    pair(true)
+    difference(false)
+    lens.setFocus({ x: (x + 0.5) / source.width, y: (y + 0.5) / source.height })
+    lens.setZoom(8)
+    lens.setReading(true)
+    requestAnimationFrame(() => {
+      images.current
+        ?.querySelector<HTMLButtonElement>('.probe button')
+        ?.focus({ preventScroll: true })
+      images.current?.scrollIntoView({ block: 'center' })
+    })
+  }
   const task = useMemo(() => () => pairData(item, source), [item, source])
   const { data, error, retry } = useResource(task)
   const { quality, level, model, jpeg, learned } = item
@@ -171,7 +187,7 @@ function PairInspection({ source, item }: { source: Raster; item: FramePair }) {
                   JPEG inspection requires WebAssembly. Showing original and learned.
                 </p>
               )}
-              <div class="arena-inspect">
+              <div class="arena-inspect" ref={images}>
                 <Inspect
                   left={left}
                   right={useJPEG || data.learned}
@@ -234,6 +250,7 @@ function PairInspection({ source, item }: { source: Raster; item: FramePair }) {
           </a>
         </p>
       </Fold>
+      {data && <Precision item={item} inspect={inspect} />}
     </>
   )
 }

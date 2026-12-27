@@ -41,6 +41,8 @@ def chamber(record):
     for key in ["model", "revision", "files", "steps", "scheduler", "eta", "weightsBytes"]:
         require(record[key] == model[key], key)
     require(record["diffusers"] == model["version"] and record["license"] == "Apache-2.0", "runtime")
+    runtime = {**collection["runtime"], "interopThreads": 1, "processor": "Intel Xeon Platinum 8370C"}
+    require(record["runtime"] == runtime, "inference environment")
     name = record["subject"]
     item = next((x for x in index["items"] if x["id"] == name), None)
     require(item and item["source"] == record["reference"], "reference")

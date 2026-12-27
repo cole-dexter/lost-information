@@ -74,7 +74,11 @@ export function parseChamber(raw: unknown, collection: Collection) {
       }
     }
   }
-  return { ...data, model: collection.diffusion }
+  return {
+    ...data,
+    model: collection.diffusion,
+    runtime: { ...collection.runtime, interopThreads: 1, processor: 'Intel Xeon Platinum 8370C' },
+  }
 }
 export async function chamberRecords() {
   const [raw, collection] = await Promise.all([
@@ -197,6 +201,7 @@ export function provenance(records: Records, subject: Subject) {
     model: model.model,
     revision: model.revision,
     license: 'Apache-2.0',
+    runtime: records.runtime,
     diffusers: model.version,
     weightsBytes: model.weightsBytes,
     files: model.files,

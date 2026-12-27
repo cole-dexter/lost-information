@@ -1,0 +1,173 @@
+{
+  "q1.png": {
+    "packetSha256": "5dce074dff79758ea571e902c9fd0479e9ac70c1f9da5f2a3f9d802bdd746233",
+    "display": {
+      "file": "q1.png",
+      "bytes": 429217,
+      "sha256": "9f09ce74171e87836bf1c1e89e5e0326f5ee57c15d4e38d6b77c13a53c55da2b",
+      "rgbSha256": "089f7d88ca6ac149f1b548a31b169508577f6ca7d54cf6f9c9c3db3ed381247b"
+    },
+    "measured": {
+      "file": "q1.png",
+      "bytes": 429222,
+      "sha256": "eb4c7dd322d0bdc4b04d3a92539fa2623aa978d5855cf305f7e80fc7edd206e8",
+      "rgbSha256": "0f77cfc200d2567a484b60deefdce1341747b4a890fff2a7cc24a128a9383fe2"
+    },
+    "difference": {
+      "pixels": 15,
+      "channels": 15,
+      "max": 1,
+      "absoluteSum": 15
+    },
+    "example": {
+      "x": 507,
+      "y": 319,
+      "display": [
+        80,
+        186,
+        207
+      ],
+      "measured": [
+        79,
+        186,
+        207
+      ]
+    }
+  },
+  "q4.png": {
+    "packetSha256": "f13e5284b385abcc43eb14a565678e9badf93c5fba34aabeeb2fa1f572ac3f1e",
+    "display": {
+      "file": "q4.png",
+      "bytes": 476901,
+      "sha256": "6497623e1f40b8b84e14442d7905759f3f0bfac8efa2bbbc200bef98e85bb2db",
+      "rgbSha256": "33db92980896cc0da3b1a779b2f5b43aa1f5c3a2ea5da9aecb3a4aed1770a728"
+    },
+    "measured": {
+      "file": "q4.png",
+      "bytes": 476906,
+      "sha256": "1b1106f004dd9d624e6b5bac066cfe00fe436fcacc62b7ede5f9de7894dc9236",
+      "rgbSha256": "b190a6e0b9ea60a4fce671f0e739000f9fd1d87f4dd40146a38f32871909db13"
+    },
+    "difference": {
+      "pixels": 10,
+      "channels": 10,
+      "max": 1,
+      "absoluteSum": 10
+    },
+    "example": {
+      "x": 272,
+      "y": 372,
+      "display": [
+        110,
+        199,
+        213
+      ],
+      "measured": [
+        110,
+        199,
+        214
+      ]
+    }
+  },
+  "q7.png": {
+    "packetSha256": "28c54150b6845764ffd00563f8c04c443af80bf9504f060f71c56032ec40b73b",
+    "display": {
+      "file": "q7.png",
+      "bytes": 576553,
+      "sha256": "5d2a39fc1fb618ba393030256b5c9f6677020b88ef6b7f1efb4f2697239d6d77",
+      "rgbSha256": "82bb5d44d081676215b1fae772eb18b5a7c1bd42b3d45177d6f1d86766830fdd"
+    },
+    "measured": {
+      "file": "q7.png",
+      "bytes": 576550,
+      "sha256": "3089e630a85ba6f342c7c8cbcdabfed6c8c014bff8a63208484b5c1a4abe9cec",
+      "rgbSha256": "890f1d572fd5988c00b9ee654f18467f5f31619ac01a4aafe14a98ab6137ee4a"
+    },
+    "difference": {
+      "pixels": 22,
+      "channels": 22,
+      "max": 1,
+      "absoluteSum": 22
+    },
+    "example": {
+      "x": 463,
+      "y": 339,
+      "display": [
+        178,
+        230,
+        226
+      ],
+      "measured": [
+        179,
+        230,
+        226
+      ]
+    }
+  },
+  "seed-17.png": {
+    "packetSha256": "b0cd4dc33b870fc2f9bc1421e40bd65e40b87c3e02d8ed25c6f1c9c527194e0a",
+    "display": {
+      "file": "seed-17.png",
+      "bytes": 761868,
+      "sha256": "0dc5f6a52e16dfa0e1d0e0b7ba4e4956434510018750da5d5f685027b4436ca1",
+      "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
+    },
+    "measured": {
+      "file": "seed-17.png",
+      "bytes": 761868,
+      "sha256": "0dc5f6a52e16dfa0e1d0e0b7ba4e4956434510018750da5d5f685027b4436ca1",
+      "rgbSha256": "ef0939013a9998c515b05b5ee4b634b66ea9cc408d168a5bf5f37e6d9c6954ed"
+    },
+    "difference": {
+      "pixels": 0,
+      "channels": 0,
+      "max": 0,
+      "absoluteSum": 0
+    },
+    "example": null
+  },
+  "seed-83.png": {
+    "packetSha256": "813d2fda8cf7bd4cddec8909210b7d64e805fd26900b0efc83a5de0003a4cf91",
+    "display": {
+      "file": "seed-83.png",
+      "bytes": 719235,
+      "sha256": "aa80f7e20a8a889730913ecd80257b7a662953671163f958048be2dbadfd6da5",
+      "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
+    },
+    "measured": {
+      "file": "seed-83.png",
+      "bytes": 719235,
+      "sha256": "aa80f7e20a8a889730913ecd80257b7a662953671163f958048be2dbadfd6da5",
+      "rgbSha256": "4f90ec5b4858ac658b7602acdd906f130a0b21fd99fa417f3ed4e46837474b68"
+    },
+    "difference": {
+      "pixels": 0,
+      "channels": 0,
+      "max": 0,
+      "absoluteSum": 0
+    },
+    "example": null
+  },
+  "seed-241.png": {
+    "packetSha256": "69d7438430490f202bfda448bf2e06c8381920a5d882627ff8857cf3605f6425",
+    "display": {
+      "file": "seed-241.png",
+      "bytes": 747730,
+      "sha256": "c50ba7d41d12f333856d56079a105bede6f2e6dc60fa054d9991ade8fe952b5d",
+      "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
+    },
+    "measured": {
+      "file": "seed-241.png",
+      "bytes": 747730,
+      "sha256": "c50ba7d41d12f333856d56079a105bede6f2e6dc60fa054d9991ade8fe952b5d",
+      "rgbSha256": "2809628d7d753f829148f4b09dfb14802529173a3ab0a7a752b4077bf037c9d6"
+    },
+    "difference": {
+      "pixels": 0,
+      "channels": 0,
+      "max": 0,
+      "absoluteSum": 0
+    },
+    "example": null
+  }
+}

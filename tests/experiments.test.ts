@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { PNG } from 'pngjs'
 import trials from '../docs/trials.json' with { type: 'json' }
+import runs from '../docs/xeon-8370c.json' with { type: 'json' }
 import gallery from '../public/arena/images.json' with { type: 'json' }
 import chamber from '../public/chamber/chamber.json' with { type: 'json' }
 import base from '../public/collection/images.json' with { type: 'json' }
@@ -92,6 +93,34 @@ test('Arena examples compare matched packets and the actual overhead of each cod
       mae.toFixed(2),
       snr.toFixed(2),
       lsd.toFixed(2),
+    )
+  }
+})
+
+test('CPU comparisons identify one real decoded channel in each unmodified gallery file', () => {
+  const learned = [runs['q1.png'], runs['q4.png'], runs['q7.png']]
+  for (const [i, row] of learned.entries()) {
+    const level = base.learned.levels[i]
+    const { x, y, display, measured } = row.example
+    assert.equal(row.packetSha256, level.wire.sha256)
+    assert.deepEqual(row.display, level.output)
+    assert.notEqual(row.measured.rgbSha256, row.display.rgbSha256)
+    const { data, width } = PNG.sync.read(readFileSync(`public/collection/${row.display.file}`))
+    const k = 4 * (y * width + x)
+    assert.deepEqual([...data.subarray(k, k + 3)], display)
+    assert.equal(row.difference.channels, row.difference.absoluteSum)
+    assert.equal(row.difference.max, 1)
+    assert.equal(
+      measured.reduce((n, v, j) => n + Math.abs(v - display[j]), 0),
+      1,
+    )
+    check(
+      level.quality,
+      format(level.wire.bytes),
+      row.difference.channels,
+      `${x}, ${y}`,
+      display.join(' '),
+      measured.join(' '),
     )
   }
 })

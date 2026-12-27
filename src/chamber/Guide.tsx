@@ -60,7 +60,7 @@ export function Guide({
   detail: number
 }) {
   const { one, two, ref, grid, condition, disagreement } = proof
-  const { model } = records
+  const { model, runtime } = records
   const { id } = specimen
   const [name, x, y, description] = details[id][detail]
   const offset = 3 * (y * 768 + x)
@@ -194,8 +194,14 @@ export function Guide({
       <Fold label="Model, two seeds and the exact input">
         <p>
           {model.model} · Apache 2.0 · revision <span class="mono">{model.revision}</span>.
-          Diffusers {model.version}, {model.steps} {model.scheduler} steps, η = {model.eta}. CPU
-          generation is precomputed for these two licensed photographs only.
+          Diffusers {model.version}, {model.steps} {model.scheduler} steps, η = {model.eta}. We
+          precomputed these draws for two licensed photographs using PyTorch {runtime.torch} in{' '}
+          {runtime.dtype} on an {runtime.processor}.
+        </p>
+        <p>
+          The 192-pixel butterfly packets also appear in room 04. With the same seeds, all three
+          matched room 04’s earlier Xeon 8573C run down to the last byte. This can vary by model and
+          hardware. See the Arena’s image comparison for a case where two computers disagreed.
         </p>
         <p>
           We reduced each 768 × 576 RGB reference to 192 × 144 with bicubic filtering. Each smaller

@@ -11,7 +11,7 @@ from PIL import Image
 
 from images import (H, W, SEEDS, configure, generate_packet, image_record, load_pipeline,
                     metrics, record, torch)
-from models import ROOT, sha256
+from models import COLLECTION_SHA, ROOT, sha256
 
 BASE = ROOT / "public/collection"
 TABBY = ROOT / "assets/original/tabby.jpg"
@@ -20,7 +20,6 @@ CAT_HASH = "d6f36b258f75379aa55ccbc76494d13c4bfb7ad3324332820477b3d671776c48"
 CROP = (0, 0, 2656, 1992)
 WIDTHS = (192, 96, 48)
 INDEX_SHA = "84b99478903d354530d5bb8ae3c5da4cf8e0a1d5e5bf3e3750565e4d2619a8ad"
-COLLECTION_SHA = "4bb7337b6cbadd82875873c6e0390a54da0654f6ae48e1a01ed985b45c962e05"
 
 
 def digest(data):

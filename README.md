@@ -60,6 +60,7 @@ In rooms 01–05, open **Measurements** for exact files and accounting. In 06–
 - [Foundations and original rooms](docs/science.md) and [experiments in rooms 06–09](docs/experiments.md) explain the measurements, primary research and scientific limits.
 - [Reproduction and licenses](docs/reproduction.md) and the [additional replay commands](docs/replay.md) document the inputs, pinned environments, model versions, seeds and packet formats.
 - [Original measurements](docs/measurements.json), [chamber conditions](public/chamber/chamber.json), [matched images](public/arena/images.json), [speech packets](public/sound/audio.json), [transformer record](public/mind/transformer.json) and [768 fixed streams](docs/trials.json) are machine-readable. [Collection and runtime credits](public/credits.txt) ship with the site.
+- [Compare two CPU runs](docs/reproduction.md#compare-two-cpu-runs) to see where identical learned packets gave slightly different RGB values. In the Arena, **Find this pixel** takes you to [one measured example](docs/screens/precision.jpg).
 - [Verification and limitations](docs/verification.md) records the actual test environment, browser coverage, dependency review and local performance samples.
 
 ## Engineering

@@ -70,6 +70,8 @@ test('WCAG rule scans of reconstruction, arena and both prediction rooms', async
   await inspect(page, 'Revealed difference and pixel evidence')
   await page.goto('/#arena')
   await expect(button(page, 'Save JPEG')).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Can two computers disagree?' }).click()
+  await button(page, 'Find this pixel').click()
   await inspect(page, 'Pareto frontier')
   await button(page, 'Audio').click()
   await expect(page.locator('.transport')).toBeVisible()

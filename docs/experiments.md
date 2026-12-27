@@ -12,7 +12,7 @@ All measurements below use the included examples. [The tests](../tests/experimen
 
 **Hold the condition fixed.** The sender keeps a whole PNG, including its file structure. For each draw, add a four-byte seed. The seed selects stochastic variation. It records no pixel readings. The decoder expands the two smaller grids to 192 × 144 with the same bicubic filter. A [CompVis latent diffusion model](https://huggingface.co/CompVis/ldm-super-resolution-4x-openimages/tree/0b55ddf931a8e3a1b426b3a50ddcf325ff84f668) makes a 4× super-resolution image from that input using 50 DDIM steps. All three seeds receive identical condition bytes and identical RGB input. The exact model, pipeline, preprocessing, numerical environment and random generator are shared assumptions. There are 337,948,474 bytes of weights and 2,120 bytes of configuration in the pinned model files.
 
-**Compare.** Each error below averages absolute differences over all RGB channels on the native 0–255 scale. The [records](../public/chamber/chamber.json) identify every retained PNG, the expanded RGB input, the packet and the output by SHA-256. The three 192-wide butterfly samples also appear in room 04.
+**Compare.** Each error below averages absolute differences over all RGB channels on the native 0–255 scale. The [records](../public/chamber/chamber.json) identify every retained PNG, the expanded RGB input, the packet and the output by SHA-256. The three 192-wide butterfly samples also appear in room 04. All three reproduced byte for byte on the Chamber’s Xeon 8370C, including their PNG encoding. [A different model below](#can-two-computers-disagree) shows why a seed and a software version alone cannot guarantee such agreement.
 
 | Subject | Width | PNG B | With seed B | MAE 17 | MAE 83 | MAE 241 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -69,6 +69,22 @@ The source is the same RGB8 butterfly. [MozJPEG](../tools/arena.ts) uses progres
 | Q82 / L7 | 63,099 | 62,993 | 0.17% | 2.865 / 2.267 | 0.9573 / 0.9671 | 140,115 |
 
 Each paired score lists JPEG first. **SSIM-8** is our explicitly defined local variant of [structural similarity](https://ieeexplore.ieee.org/document/1284395/). Convert to luma with weights 0.299, 0.587 and 0.114. Use nonoverlapping 8 × 8 blocks, population variances and covariance, and constants `C₁ = (0.01 × 255)²` and `C₂ = (0.03 × 255)²`. Average `(2μxμy + C₁)(2σxy + C₂) / ((μx² + μy² + C₁)(σx² + σy² + C₂))` across blocks. The plot uses one minus that score, so lower is better. This proxy misses chroma errors and depends on the window. Avoid comparing it to Gaussian-window SSIM or treating it as a human judgment.
+
+### Can two computers disagree?
+
+![A single channel differs across two decodes of the same learned packet](screens/precision.jpg)
+
+We ran the same CompressAI code on a second CPU with the [pinned software and weights](reproduction.md#optional-cpu-environment). All three MIF1 packets were **byte-identical**. Every new decoder run on the second host agreed with the others. A small number of its final RGB values differed from the earlier exhibition images. Each changed by one unit on the 0–255 scale.
+
+| Level | MIF1 B | Changed channels out of 1,327,104 | Example x, y | Exhibit RGB · 8573C | Replay RGB · 8370C |
+| ---: | ---: | ---: | --- | --- | --- |
+| 1 | 6,433 | 15 | 507, 319 | 80 186 207 | 79 186 207 |
+| 4 | 18,961 | 10 | 272, 372 | 110 199 213 | 110 199 214 |
+| 7 | 62,993 | 22 | 463, 339 | 178 230 226 | 179 230 226 |
+
+Each example is the changed pixel nearest the center. Open **Can two computers disagree?** and choose **Find this pixel**. The left image shows the photograph. The right image and readout use the archived decoder result. The table in that panel gives the second run’s value separately. The comparison counts differences **between the two decodes**. The Arena frontier measures error against the photograph.
+
+[Floating-point evaluation can vary across platforms](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html). A small change near a rounding boundary can move one channel to an adjacent integer. The measurements here establish the observed difference without isolating a particular hardware instruction or software kernel. [Replay both comparisons](reproduction.md#compare-two-cpu-runs) using the [recorded packet and output digests](xeon-8370c.json). None of this changes the byte-exact guarantees tested for the lossless coders.
 
 ### Speech
 

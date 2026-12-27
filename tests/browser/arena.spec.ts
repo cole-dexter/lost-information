@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
+import replication from '../../docs/xeon-8370c.json' with { type: 'json' }
 import arena from '../../public/arena/images.json' with { type: 'json' }
 import collection from '../../public/collection/images.json' with { type: 'json' }
 import audio from '../../public/sound/audio.json' with { type: 'json' }
@@ -82,6 +83,34 @@ test('image budget, packet pairs, reference views and exact readback', async ({ 
   expect(unpacked.readUInt16BE(0)).toBe(768)
   expect(unpacked.readUInt16BE(2)).toBe(576)
   expect(createHash('sha256').update(unpacked.subarray(4)).digest('hex')).toBe(frame.source)
+})
+
+test('a second CPU run identifies a real RGB sample without changing the gallery pixels', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('.index-bar [href="#arena"]').click()
+  const pair = option(page, 'Packet pair')
+  const observations = [replication['q1.png'], replication['q4.png'], replication['q7.png']]
+  for (const [i, row] of observations.entries()) {
+    if (i === 2) await page.setViewportSize({ width: 320, height: 640 })
+    await pair.selectOption(String(i))
+    const fold = page.locator('details').filter({ hasText: 'Can two computers disagree?' })
+    await fold.locator('summary').click()
+    await expect(fold).toContainText(`${row.difference.channels} of the 1,327,104`)
+    await expect(fold).toContainText(`RGB ${row.example.measured.join(' ')}`)
+    if (i === 0) {
+      const cpu = await saveFile(page, 'Save CPU comparison')
+      expect(cpu.file).toBe('xeon-8370c.json')
+      expect(cpu.bytes).toEqual(readFileSync('docs/xeon-8370c.json'))
+    }
+    await button(page, 'Find this pixel').press('Enter')
+    await expect(button(page, 'Hide RGB')).toBeFocused()
+    await expect(page.locator('.coordinate')).toHaveText(`X ${row.example.x} · Y ${row.example.y}`)
+    await expect(page.locator('.pixel-data b').last()).toHaveText(row.example.display.join(' '))
+    await expect(option(page, 'Inspection')).toHaveValue('learned')
+    await noOverflow(page)
+  }
 })
 
 test('all four matched speech pairs and the FLAC baseline export only their actual packets', async ({
