@@ -2,11 +2,12 @@ import { render } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Raster } from './codec/pixels.ts'
 import { REFERENCE, readImage } from './collection.ts'
-import { Alert, chapters, name, type Route, routes } from './ui/common.tsx'
+import { Alert, inWing, name, type Route, rooms, routes } from './ui/common.tsx'
 import { ImageExhibit, type LocalPhoto } from './ui/ImageExhibit.tsx'
 import { LanguageExhibit } from './ui/LanguageExhibit.tsx'
 import { Notes } from './ui/Notes.tsx'
 import { Foyer, Header, IndexBar, IndexModal } from './ui/Shell.tsx'
+import { Room } from './wings/Room.tsx'
 import './style.css'
 
 function routeFromHash(): Route {
@@ -41,7 +42,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    const chapter = chapters.find((c) => c.id === route)
+    const chapter = rooms.find((c) => c.id === route)
     document.title = chapter ? `${chapter.name} · ${name}` : name
     if (!navigated.current) return
     // A chapter can mount after a local file has been checked. Move focus only on
@@ -59,7 +60,7 @@ function App() {
     return () => observer.disconnect()
   }, [route])
   useEffect(() => {
-    if (source || route === 'language') return
+    if (source || route === 'language' || inWing(route)) return
     let live = true
     setFailure(false)
     readImage(REFERENCE)
@@ -92,7 +93,9 @@ function App() {
         index={() => setModal('index')}
         notes={() => setModal('notes')}
       />
-      {failure && route !== 'language' ? (
+      {inWing(route) ? (
+        <Room key={route} route={route} motion={motion && !modal} />
+      ) : failure && route !== 'language' ? (
         <Alert
           message="The reference photograph could not be verified."
           retry={() => setAttempt((n) => n + 1)}

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Raster } from '../codec/pixels.ts'
-import { chapters, Icon, Mark, Modal, name, num, type Route, routes } from './common.tsx'
+import { Icon, Mark, Modal, name, num, type Route, rooms, routes } from './common.tsx'
 import { Sculpture } from './Sculpture.tsx'
 
 type HeaderProps = {
@@ -69,7 +69,7 @@ export function Foyer({ source, motion }: { source?: Raster; motion: boolean }) 
       <div class="opening">
         <div class="eyebrow">
           <span class="line" />
-          Interactive exhibition
+          Interactive exhibition · 09 rooms
         </div>
         <h1 tabIndex={-1}>
           The Museum
@@ -103,7 +103,7 @@ export function IndexBar({ route }: { route: Route }) {
       aria-label="Exhibition index"
       class={`index-bar ${route === 'foyer' ? 'foyer-index' : ''}`}
     >
-      {chapters.map((item, i) => (
+      {rooms.map((item, i) => (
         <a
           key={item.id}
           class="index-link"
@@ -120,20 +120,34 @@ export function IndexBar({ route }: { route: Route }) {
 }
 
 export function IndexModal({ route, close }: { route: Route; close: () => void }) {
+  const chamber = useRef<HTMLAnchorElement>(null)
   return (
     <Modal title="Exhibits" close={close}>
-      <p class="lede">Follow the tour in order, or step into any of the five exhibits.</p>
+      <p class="lede directory-intro">
+        Explore the five foundations or go straight to the four experiments.
+      </p>
+      <button
+        type="button"
+        class="text-action directory-jump"
+        onClick={() => {
+          chamber.current?.focus({ preventScroll: true })
+          chamber.current?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        Jump to rooms 06–09 <Icon id="down" size={18} />
+      </button>
       <nav aria-label="All exhibits" class="directory">
-        {chapters.map((chapter, i) => (
+        {rooms.map((chapter, i) => (
           <a
             key={chapter.id}
+            ref={chapter.id === 'chamber' ? chamber : undefined}
             onClick={close}
             href={`#${chapter.id}`}
             aria-current={route === chapter.id ? 'page' : undefined}
           >
             <span class="number">{num(i + 1)}</span>
             <div>
-              <h3>{chapter.name}</h3>
+              <h3>{i < 5 ? chapter.name : chapter.title}</h3>
               <p>{chapter.intro}</p>
             </div>
             <Icon id="upRight" size={20} />
@@ -152,7 +166,7 @@ export function IndexModal({ route, close }: { route: Route; close: () => void }
 
 export function TourNav({ route }: { route: Route }) {
   const idx = routes.indexOf(route)
-  const next = chapters[idx]
+  const next = rooms[idx]
   return (
     <nav class="tour-nav" aria-label="Guided tour">
       <a
@@ -166,6 +180,11 @@ export function TourNav({ route }: { route: Route }) {
         {next ? `Next · ${next.name}` : 'Return to entrance'}
         <Icon id="arrow" size={19} />
       </a>
+      {route === 'language' && (
+        <a class="text-action return-door" href="#foyer">
+          Return to entrance
+        </a>
+      )}
     </nav>
   )
 }

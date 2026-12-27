@@ -1,0 +1,70 @@
+.orbit {
+  width: 100%;
+  height: clamp(340px, min(54svh, 37vw), 700px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+.orbit::before,
+.orbit::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.orbit::before {
+  inset: -6% -12% 0;
+  background: radial-gradient(ellipse at center, #1866a01a 5%, #2469a30e 47%, transparent 67%);
+}
+.orbit::after {
+  inset: 80% 12% 4%;
+  background: radial-gradient(ellipse, #53b4df12, transparent 69%);
+}
+.volume,
+.orbit-input {
+  display: block;
+  position: absolute;
+  inset: 0 0 35px;
+  width: 100%;
+  height: calc(100% - 35px);
+}
+.orbit-input {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  border-radius: 4px;
+}
+.orbit-input:active {
+  cursor: grabbing;
+}
+.orbit-hint {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.orbit-hint span,
+.orbit-hint button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.orbit-hint span {
+  pointer-events: none;
+}
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .orbit {
+    height: clamp(260px, 68vw, 480px);
+  }
+  .orbit-hint span {
+    font-size: 12px;
+  }
+}

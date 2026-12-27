@@ -26,6 +26,22 @@ const reading = [
     'https://huggingface.co/CompVis/ldm-super-resolution-4x-openimages',
   ],
   ['Delétang et al. · Language Modeling Is Compression', 'https://arxiv.org/abs/2309.10668'],
+  ['Vaswani et al. · Attention Is All You Need', 'https://arxiv.org/abs/1706.03762'],
+  ['Jain & Wallace · Attention is not Explanation', 'https://arxiv.org/abs/1902.10186'],
+  [
+    'Shannon · A Mathematical Theory of Communication',
+    'https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf',
+  ],
+  [
+    'Krichevsky & Trofimov · The Performance of Universal Encoding',
+    'https://ieeexplore.ieee.org/document/1056331',
+  ],
+  ['Wang et al. · Structural similarity', 'https://ieeexplore.ieee.org/document/1284395/'],
+  ['Défossez et al. · High Fidelity Neural Audio Compression', 'https://arxiv.org/abs/2210.13438'],
+  ['EnCodec · 48 kHz stereo model', 'https://huggingface.co/facebook/encodec_48khz'],
+  ['RFC 6716 · Opus', 'https://www.rfc-editor.org/rfc/rfc6716'],
+  ['RFC 7845 · Ogg Opus', 'https://www.rfc-editor.org/rfc/rfc7845'],
+  ['RFC 9639 · FLAC', 'https://www.rfc-editor.org/rfc/rfc9639'],
 ]
 export function Notes({ close }: { close: () => void }) {
   return (
@@ -126,16 +142,76 @@ export function Notes({ close }: { close: () => void }) {
         </p>
       </section>
       <section class="note">
-        <h3>What runs where</h3>
+        <h3>06 · Same clue, different answers</h3>
         <p>
-          Gzip, JPEG, error measurements, text prediction and arithmetic coding run here. The neural
-          image codec and three diffusion draws were run ahead of time on CPU. The museum downloads
-          their packets and display copies, with no requests to AI services.
+          Choose the tabby or the morpho. Reduce the width to 96 or 48 pixels. Each step leaves one
+          quarter as many pixels as the last. The PNG byte count changes by a different amount. Two
+          seeds give the same diffusion model different starting noise.
         </p>
         <p>
-          Local imports are for exhibits 01 and 02. They stay in memory and are discarded when you
-          restore the butterfly or reload the page. There are no trackers. Use Measurements to save
-          exact packets and data.
+          Try the choice between two crops before you reveal the original. The score compares just
+          that small square, so another crop may give a different answer. The original comes from a
+          separate file. Moving the slider back loads a larger saved thumbnail.
+        </p>
+      </section>
+      <section class="note">
+        <h3>07 · What has to travel?</h3>
+        <p>
+          Compare a picture, a spoken question and a message. A point on the frontier improves on
+          one cost only by giving up something on the other. Include weights and try sending just
+          one item. Then share the same decoder across a million items.
+        </p>
+        <p>
+          Use the 2D view or the table for exact comparisons. Listen at a comfortable volume. Opus
+          and EnCodec play the same scene at the same time position. A smaller spectral difference
+          does not guarantee clearer speech.
+        </p>
+      </section>
+      <section class="note">
+        <h3>08 · Where a bit comes from</h3>
+        <p>
+          Follow the highlighted letter in Blue. Change to Quartz. The transformer has seen the same
+          prefix when it predicts the first different byte. Its forecast is identical. The true next
+          byte selects a different part of the coding interval.
+        </p>
+        <p>
+          The orbiting points show three coordinates of a projection of 32 numbers. Turn the view by
+          dragging or with the arrow keys. Choose a layer and a head to follow the attention
+          weights, or read the exact values in the tables. These measurements cannot tell us what a
+          model is thinking.
+        </p>
+      </section>
+      <section class="note">
+        <h3>09 · What order buys</h3>
+        <p>
+          Select Grammar. Shuffle the same eight samples. The byte counts are unchanged, but a model
+          that predicts from nearby letters now faces a very different task. The gold strand follows
+          one sample. Change the radius to see where the predictor was surprised.
+        </p>
+        <p>
+          Seeded bytes always repeat on request. Secure random draws fresh bytes on this device. A
+          short message can fit an unlikely pattern by chance. No finite experiment can certify
+          algorithmic randomness or measure intelligence from a packet length.
+        </p>
+      </section>
+      <section class="note">
+        <h3>What runs where</h3>
+        <p>
+          Gzip, JPEG, pixel comparisons, listening analysis, text prediction and arithmetic coding
+          run here. Opening the prediction rooms loads small local models with the exhibit. The byte
+          network is 32,024 bytes and the transformer is 56,396 bytes. Their weights do not
+          guarantee an exact archive of their training books.
+        </p>
+        <p>
+          The neural image codec, 18 diffusion draws and audio encodings were run ahead of time on
+          CPU. Large model weights stay out of the museum. It downloads real packets and display
+          copies from this site. There are no requests to AI services.
+        </p>
+        <p>
+          Local photographs are for rooms 01 and 02. Restore the butterfly or reload to clear them.
+          Your text stays in the current room. No input goes to the server or the offline
+          collection. There are no trackers. Keep any downloaded traces or packets private if they
+          contain personal material.
         </p>
       </section>
       <section class="note">
@@ -149,6 +225,21 @@ export function Notes({ close }: { close: () => void }) {
             Common morpho, Nosferattus (2021) <Icon id="upRight" size={15} />
           </a>
           . CC0 1.0. Resized for measurement and masked, lit and dispersed for display.
+        </p>
+        <p>
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Orange_tabby_cat_closeup.jpg"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Orange tabby, Miscellaneous contributor (2018) <Icon id="upRight" size={15} />
+          </a>
+          . CC0 1.0. Cropped and resized for the chamber.
+        </p>
+        <p>
+          The museum’s spoken question was synthesized locally with the CMU US SLT voice in Flite.
+          Both language models were trained on public-domain editions of Alice’s Adventures in
+          Wonderland and The Time Machine.
         </p>
         <p>
           Typeset in Newsreader, DM Sans and IBM Plex Mono. This software is based in part on the

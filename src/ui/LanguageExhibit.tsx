@@ -279,7 +279,7 @@ function Language({ predict, model }: Model) {
     <main id="main" class="station language-station">
       <div class="station-intro">
         <div class="eyebrow">
-          05 / 05
+          05 / 09
           <span class="line" />
           Language
         </div>
@@ -312,6 +312,8 @@ function Language({ predict, model }: Model) {
               value={custom}
               autoComplete="off"
               spellcheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
               onInput={(e) => change(e.currentTarget.value)}
             />
             <span class="hint">{message.input.length} / 512 UTF-8 bytes · Local only</span>

@@ -1,0 +1,296 @@
+.arena-heading .room-heading h1 {
+  font-size: clamp(43px, 4.2vw, 80px);
+}
+.arena-heading .segments {
+  margin-top: 24px;
+}
+.wing-arena .arena-stage {
+  column-gap: clamp(34px, 4.3vw, 78px);
+  row-gap: 20px;
+}
+:where(.arena-stage) > .arena-pair,
+.arena-stage > .explore {
+  grid-column: 1 / -1;
+}
+.wing-arena .arena-stage > .rail {
+  gap: 20px;
+}
+:where(.arena-heading) > .segments button {
+  min-width: 84px;
+}
+.budget,
+.entry-amount {
+  border-top: var(--line);
+  padding-top: 16px;
+}
+.budget .segments {
+  margin: 12px 0;
+}
+.entry-amount .lead-value {
+  margin-block: 14px 6px;
+}
+.entry-amount > .text-action {
+  margin-bottom: -8px;
+  margin-top: 5px;
+}
+.arena-figure .spread {
+  justify-content: center;
+  gap: 15px;
+}
+.arena-figure figcaption {
+  max-width: 43em;
+  text-align: center;
+  margin: 8px auto;
+}
+.arena-pair {
+  scroll-margin-top: 18px;
+}
+.arena-pair:focus {
+  outline: none;
+}
+.frontier-flat {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  min-height: clamp(340px, min(54svh, 37vw), 700px);
+}
+.frontier-flat svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.frontier-flat text {
+  font: 10px var(--mono);
+  fill: var(--sub);
+}
+.frontier-flat fieldset {
+  margin-block: 12px;
+  gap: 8px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  border: none;
+}
+.frontier-flat button {
+  font: 400 13px / 1 var(--mono);
+  min-height: 40px;
+  min-width: 44px;
+}
+.frontier-flat button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.pair-gallery {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.43fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.pair-caption {
+  margin-bottom: 15px;
+}
+.pair-bytes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.pair-bytes span {
+  color: var(--sub);
+  font-size: 14px;
+}
+.pair-bytes strong {
+  display: block;
+  font: 375 clamp(27px, 2.44vw, 43px) / 1.25 var(--serif);
+  letter-spacing: -0.02em;
+}
+.pair-gallery .table-frame {
+  margin-block: 13px 18px;
+}
+.pair-gallery .explain + .room-actions {
+  margin-top: 12px;
+}
+.image-arena,
+.listening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.arena-inspect {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: clamp(375px, 41vw, 680px);
+}
+.arena-pair .explore {
+  margin-top: 16px;
+}
+.arena-message {
+  font: 375 clamp(23px, 2.2vw, 42px) / 1.38 var(--serif);
+  color: #d5eeff;
+  max-height: 17em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.arena-pair .selector + .receipt {
+  margin-top: 25px;
+}
+.wing-arena .table-frame th button {
+  text-align: left;
+  min-height: 42px;
+  padding: 4px 7px;
+}
+.wing-arena .table-frame th button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.wing-arena .table-frame td {
+  white-space: nowrap;
+}
+.wing-arena .explore > .table-frame {
+  margin-top: 14px;
+}
+.transcript {
+  margin-bottom: 26px;
+}
+.transcript h3 {
+  color: var(--aqua);
+  font-style: italic;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.transport .mono {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.transport .quality {
+  min-width: 50px;
+  margin: 0;
+  height: 36px;
+}
+.scope {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #050a11;
+  border-radius: 4px;
+}
+.scope canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.spectral {
+  position: relative;
+}
+.spectral canvas {
+  height: clamp(110px, 14vw, 210px);
+}
+.spectral span {
+  position: absolute;
+  left: 5px;
+  padding: 0 6px;
+  color: #e0f2ff;
+  background: #04111ede;
+  font: 400 11px / 1.55 var(--mono);
+}
+.spectral span:nth-child(2) {
+  top: 4px;
+}
+.spectral span:nth-child(3) {
+  top: 51%;
+  transform: translateY(-50%);
+}
+.spectral span:last-child {
+  bottom: 4px;
+}
+.play-head {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: #ffe4b9;
+  box-shadow: 0 0 10px #ffc08d;
+}
+@media (max-width: 950px), (orientation: portrait) and (max-width: 1100px) {
+  .pair-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .arena-inspect {
+    height: clamp(355px, calc(67vw + 118px), 650px);
+  }
+  .arena-heading .room-heading h1 {
+    font-size: clamp(38px, 7.3vw, 62px);
+  }
+  .wing-arena .arena-stage {
+    gap: 20px;
+  }
+  .arena-figure .spread {
+    gap: 10px;
+  }
+  .frontier-flat {
+    min-height: 0;
+    padding-top: 22px;
+  }
+  .arena-pair .selector {
+    gap: 6px;
+  }
+  .arena-pair .table-frame table {
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .arena-heading .room-heading h1 {
+    font-size: clamp(38px, 10.5vw, 52px);
+  }
+  .arena-heading .segments {
+    margin-top: 16px;
+  }
+  .arena-figure .selector select {
+    font-size: 14px;
+  }
+  .arena-figure figcaption {
+    font-size: 13px;
+  }
+  .pair-gallery .table-frame {
+    margin-block: 8px 14px;
+  }
+  .pair-gallery .table-frame :is(th, td) {
+    padding-inline: 4px;
+  }
+  .wing-arena .explore > .table-frame th {
+    font-size: 12px;
+  }
+  .wing-arena .table-frame th button {
+    padding: 0;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport .mono {
+    font-size: 11px;
+  }
+  .transport .round {
+    width: 41px;
+    height: 41px;
+  }
+  .arena-pair .selector select {
+    font-size: 14px;
+  }
+  .pair-gallery .table-frame table {
+    font-size: 12px;
+  }
+  .frontier-flat text {
+    font-size: 12px;
+  }
+  .frontier-flat svg {
+    margin-top: 10px;
+  }
+}

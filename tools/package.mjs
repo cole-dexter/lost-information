@@ -6,7 +6,7 @@ import { unzipSync, zipSync } from 'fflate'
 const root = new URL('../dist/', import.meta.url)
 const worker = await readFile(new URL('worker.js', root), 'utf8')
 const line = worker.split('\n', 1)[0]
-const { urls } = JSON.parse(line.slice('const build = '.length))
+const { urls, integrity, bytes } = JSON.parse(line.slice('const build = '.length))
 const files = [
   '_headers',
   'worker.js',
@@ -19,6 +19,14 @@ for (const name of files.sort()) {
   }
   inputs[name] = new Uint8Array(await readFile(new URL(name, root)))
 }
+let cacheBytes = 0
+for (const url of urls) {
+  const file = inputs[url === '/' ? 'index.html' : url.slice(1)]
+  cacheBytes += file.length
+  const actual = `sha256-${createHash('sha256').update(file).digest('base64')}`
+  if (integrity[url] !== actual) throw new Error(`Offline integrity mismatch for ${url}`)
+}
+if (cacheBytes !== bytes) throw new Error('Incorrect offline size')
 const archive = zipSync(inputs, { level: 6, mtime: new Date(2020, 0, 1) })
 const copy = unzipSync(archive)
 if (
